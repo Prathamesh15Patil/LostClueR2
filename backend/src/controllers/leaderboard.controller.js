@@ -1,0 +1,35 @@
+import Team from "../models/team.model.js";
+import { ApiResponse } from "../utils/ApiResponse.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+
+const getLeaderboard = asyncHandler(async (req, res) => {
+  const teams = await Team.find().sort({ points: -1 });
+
+  if (!teams || teams.length === 0) {
+    throw new ApiError(404, "No teams found for the leaderboard");
+  }
+
+  let previousPoints = null;
+  let rank = 0;
+
+  const leaderboard = teams.map((team, index) => {
+    if (team.points !== previousPoints) {
+      rank = index + 1;
+      previousPoints = team.points;
+    }
+
+    return {
+      rank,
+      teamName: team.teamName,
+      points: team.points,
+    };
+  });
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, leaderboard, "Leaderboard fetched successfully"),
+    );
+});
+
+export { getLeaderboard };
