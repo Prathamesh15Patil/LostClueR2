@@ -6,10 +6,13 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
-import teamRoutes from "./routes/team.routes.js";
+import teamRoutes from "./routes/team.route.js";
 app.use("/api/teams", teamRoutes);
 
 import gameRoundRoutes from "./routes/gameRound.route.js";
 app.use("/api/rounds", gameRoundRoutes);
+
+import leaderboardRouter from "./routes/leaderboard.route.js";
+app.use("/api/leaderboard", leaderboardRouter);
 
 export default app;

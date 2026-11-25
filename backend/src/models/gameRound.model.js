@@ -13,6 +13,7 @@ const gameRoundSchema = new mongoose.Schema(
       trim: true,
     },
     roundType: {
+      type: String,
       enum: ["assessment", "credit_earning"],
       default: "assessment",
       required: true,
