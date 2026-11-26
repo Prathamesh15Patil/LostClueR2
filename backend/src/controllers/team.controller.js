@@ -1,4 +1,3 @@
-import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
 import Team from "../models/team.model.js";
@@ -58,12 +57,7 @@ const loginTeam = asyncHandler(async (req, res) => {
     throw new ApiError(401, "Invalid team credentials");
   }
 
-  const isAccessCodeValid = await bcrypt.compare(
-    accessCode.trim(),
-    team.accessCode,
-  );
-
-  if (!isAccessCodeValid) {
+  if (accessCode.trim() !== team.accessCode) {
     throw new ApiError(401, "Invalid team credentials");
   }
 

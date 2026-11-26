@@ -1,7 +1,17 @@
+import { randomInt } from "node:crypto";
 import jwt from "jsonwebtoken";
+import Team from "../models/team.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+
+const getAdminJwtSecret = () => {
+  if (!process.env.ADMIN_JWT_SECRET) {
+    throw new ApiError(500, "Admin JWT secret is not configured.");
+  }
+
+  return process.env.ADMIN_JWT_SECRET;
+};
 
 const getAdminCookieOptions = () => ({
   httpOnly: true,
@@ -32,7 +42,7 @@ const adminLogin = asyncHandler(async (req, res) => {
 
   const adminToken = jwt.sign(
     { role: "admin" },
-    process.env.ADMIN_JWT_SECRET,
+    getAdminJwtSecret(),
     { expiresIn: "1d" },
   );
 
@@ -54,4 +64,128 @@ const adminLogout = asyncHandler(async (_req, res) => {
     .json(new ApiResponse(200, null, "Admin logged out successfully"));
 });
 
-export { adminLogin, adminLogout };
+const allocateTeamName = async (teamLabel) => {
+  const teams = await Team.find({ teamName: /_LOST\d+$/ })
+    .select("teamName")
+    .lean();
+  const highestSuffix = teams.reduce((highest, team) => {
+    const match = team.teamName.match(/_LOST(\d+)$/);
+    return match ? Math.max(highest, Number(match[1])) : highest;
+  }, 0);
+
+  return `${teamLabel}_LOST${String(highestSuffix + 1).padStart(2, "0")}`;
+};
+
+const generateUniqueAccessCode = async () => {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const accessCode = String(randomInt(100000, 1000000));
+    if (!(await Team.exists({ accessCode }))) {
+      return accessCode;
+    }
+  }
+
+  throw new ApiError(503, "Unable to generate a unique access code.");
+};
+
+const generateAccessCode = asyncHandler(async (req, res) => {
+  const { teamName } = req.body ?? {};
+
+  if (
+    typeof teamName !== "string" ||
+    !/^[a-zA-Z0-9]{1,40}$/.test(teamName.trim())
+  ) {
+    throw new ApiError(
+      400,
+      "Team name must contain 1 to 40 letters or numbers.",
+    );
+  }
+
+  const generatedTeamName = await allocateTeamName(teamName.trim());
+  const accessCode = await generateUniqueAccessCode();
+  const previewToken = jwt.sign(
+    {
+      purpose: "team-registration-preview",
+      teamName: generatedTeamName,
+      accessCode,
+    },
+    getAdminJwtSecret(),
+    {
+      audience: "team-registration-preview",
+      expiresIn: "15m",
+    },
+  );
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        teamId: generatedTeamName,
+        teamName: generatedTeamName,
+        accessCode,
+        previewToken,
+        expiresInSeconds: 900,
+      },
+      "Team access code generated.",
+    ),
+  );
+});
+
+const registerTeam = asyncHandler(async (req, res) => {
+  const { previewToken } = req.body ?? {};
+  if (typeof previewToken !== "string" || !previewToken) {
+    throw new ApiError(400, "A valid preview token is required.");
+  }
+
+  let preview;
+  try {
+    preview = jwt.verify(previewToken, getAdminJwtSecret(), {
+      audience: "team-registration-preview",
+    });
+  } catch (error) {
+    if (error instanceof jwt.JsonWebTokenError) {
+      throw new ApiError(400, "Preview token is invalid or expired.");
+    }
+    throw error;
+  }
+
+  if (
+    typeof preview !== "object" ||
+    preview.purpose !== "team-registration-preview" ||
+    typeof preview.teamName !== "string" ||
+    typeof preview.accessCode !== "string" ||
+    !/^\d{6}$/.test(preview.accessCode)
+  ) {
+    throw new ApiError(400, "Preview token is invalid or expired.");
+  }
+
+  let team;
+  try {
+    team = await Team.create({
+      teamName: preview.teamName,
+      accessCode: preview.accessCode,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      throw new ApiError(
+        409,
+        "This preview has already been registered. Generate a new preview.",
+      );
+    }
+    throw error;
+  }
+
+  return res.status(201).json(
+    new ApiResponse(
+      201,
+      {
+        team: {
+          teamId: team.teamName,
+          teamName: team.teamName,
+        },
+      },
+      "Team registered successfully.",
+    ),
+  );
+});
+
+export { adminLogin, adminLogout, generateAccessCode, registerTeam };
