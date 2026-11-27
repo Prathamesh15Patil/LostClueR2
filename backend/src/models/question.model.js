@@ -2,6 +2,13 @@ import mongoose from "mongoose";
 
 const questionSchema = new mongoose.Schema(
   {
+    questionCode: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+    },
+
     questionType: {
       type: String,
       enum: [
@@ -13,23 +20,6 @@ const questionSchema = new mongoose.Schema(
         "balloon_burst",
       ],
       required: true,
-    },
-
-    title: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-
-    instructions: {
-      type: String,
-      required: true,
-    },
-
-    // Sample configuration used during the demo
-    demoData: {
-      type: mongoose.Schema.Types.Mixed,
-      default: null,
     },
 
     // Actual question/game configuration

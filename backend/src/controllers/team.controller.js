@@ -57,7 +57,7 @@ const loginTeam = asyncHandler(async (req, res) => {
     throw new ApiError(401, "Invalid team credentials");
   }
 
-  if (accessCode.trim() !== team.accessCode) {
+  if (team.accessCode !== accessCode.trim()) {
     throw new ApiError(401, "Invalid team credentials");
   }
 

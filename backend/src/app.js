@@ -22,6 +22,9 @@ app.use("/api/teams", teamRoutes);
 import gameRoundRoutes from "./routes/gameRound.route.js";
 app.use("/api/rounds", gameRoundRoutes);
 
+import roundPlayRoutes from "./routes/roundPlay.route.js";
+app.use("/api/rounds", roundPlayRoutes);
+
 import leaderboardRouter from "./routes/leaderboard.route.js";
 app.use("/api/leaderboard", leaderboardRouter);
 

@@ -8,6 +8,15 @@ const teamSchema = new mongoose.Schema(
       unique: true,
       trim: true,
     },
+    leaderName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    leaderEmail: {
+      type: String,
+      required: true,
+    },
     accessCode: {
       type: String,
       required: true,

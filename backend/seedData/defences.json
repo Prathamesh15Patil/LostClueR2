@@ -1,0 +1,101 @@
+[
+  {
+    "defenceName": "Submit Guard Basic",
+    "attack": "Multiple Submit",
+    "level": "basic",
+    "cost": 5,
+    "description": "Basic protection against extra submit controls.",
+    "configuration": {
+      "reduction": 0.25
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Submit Guard Advanced",
+    "attack": "Multiple Submit",
+    "level": "advanced",
+    "cost": 10,
+    "description": "Improved protection against extra submit controls.",
+    "configuration": {
+      "reduction": 0.5
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Submit Guard Premium",
+    "attack": "Multiple Submit",
+    "level": "premium",
+    "cost": 15,
+    "description": "Maximum protection against extra submit controls.",
+    "configuration": {
+      "reduction": 1
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Blackout Shield Basic",
+    "attack": "Blackout",
+    "level": "basic",
+    "cost": 5,
+    "description": "Basic protection against blackout effects.",
+    "configuration": {
+      "reduction": 0.25
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Blackout Shield Advanced",
+    "attack": "Blackout",
+    "level": "advanced",
+    "cost": 10,
+    "description": "Improved protection against blackout effects.",
+    "configuration": {
+      "reduction": 0.5
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Blackout Shield Premium",
+    "attack": "Blackout",
+    "level": "premium",
+    "cost": 15,
+    "description": "Maximum protection against blackout effects.",
+    "configuration": {
+      "reduction": 1
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Blur Shield Basic",
+    "attack": "Blur",
+    "level": "basic",
+    "cost": 5,
+    "description": "Basic protection against blur effects.",
+    "configuration": {
+      "reduction": 0.25
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Blur Shield Advanced",
+    "attack": "Blur",
+    "level": "advanced",
+    "cost": 10,
+    "description": "Improved protection against blur effects.",
+    "configuration": {
+      "reduction": 0.5
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Blur Shield Premium",
+    "attack": "Blur",
+    "level": "premium",
+    "cost": 15,
+    "description": "Maximum protection against blur effects.",
+    "configuration": {
+      "reduction": 1
+    },
+    "isActive": true
+  }
+]
