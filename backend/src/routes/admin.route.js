@@ -1,6 +1,11 @@
 import { Router } from "express";
 import { getLeaderboard } from "../controllers/leaderboard.controller.js";
-import { adminLogin, adminLogout } from "../controllers/admin.controller.js";
+import {
+  adminLogin,
+  adminLogout,
+  generateAccessCode,
+  registerTeam,
+} from "../controllers/admin.controller.js";
 import {
   adminLoginLimiter,
   verifyAdmin,
@@ -10,6 +15,8 @@ const router = Router();
 
 router.post("/login", adminLoginLimiter, adminLogin);
 router.post("/logout", adminLogout);
+router.post("/generateAccessCode", verifyAdmin, generateAccessCode);
+router.post("/register", verifyAdmin, registerTeam);
 router.get("/", verifyAdmin, getLeaderboard);
 
 router.use((error, _req, res, next) => {

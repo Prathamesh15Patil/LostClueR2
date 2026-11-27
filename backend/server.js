@@ -41,8 +41,25 @@ if (adminCookieSameSite === "none" && process.env.NODE_ENV !== "production") {
   process.exit(1);
 }
 
-connectDb();
+const startServer = async () => {
+  try {
+    await connectDb();
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message.replace(
+            /mongodb(?:\+srv)?:\/\/[^\s]*/gi,
+            "[redacted MongoDB URI]",
+          )
+        : "Unknown MongoDB connection error";
+    console.error("Failed to connect to MongoDB:", message);
+    process.exitCode = 1;
+    return;
+  }
 
-app.listen(process.env.PORT, () => {
-  console.log(`Server is running on port ${process.env.PORT}`);
-});
+  app.listen(process.env.PORT, () => {
+    console.log(`Server is running on port ${process.env.PORT}`);
+  });
+};
+
+await startServer();
