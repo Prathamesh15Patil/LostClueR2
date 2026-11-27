@@ -1,7 +1,7 @@
 import Team from "../models/team.model.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
 const getLeaderboard = asyncHandler(async (req, res) => {
   const teams = await Team.find().sort({ points: -1 });
@@ -33,4 +33,28 @@ const getLeaderboard = asyncHandler(async (req, res) => {
     );
 });
 
-export { getLeaderboard };
+const getMyRank = asyncHandler(async (req, res) => {
+  const team = await Team.findById(req.team._id).select("teamName points");
+
+  if (!team) {
+    throw new ApiError(404, "Team not found");
+  }
+
+  const teamsAhead = await Team.countDocuments({
+    points: { $gt: team.points },
+  });
+
+  const rank = teamsAhead + 1;
+
+  const data = {
+    teamName: team.teamName,
+    points: team.points,
+    rank,
+  };
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, data, "Rank fetched successfully"));
+});
+
+export { getLeaderboard, getMyRank };
