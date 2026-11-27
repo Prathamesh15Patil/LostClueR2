@@ -1,0 +1,29 @@
+[
+  {
+    "teamName": "Team1",
+    "leaderName": "Team1 Leader",
+    "leaderEmail": "team1@example.com",
+    "accessCode": "aval1",
+    "points": 0,
+    "roundsPlayed": [],
+    "status": "not_started"
+  },
+  {
+    "teamName": "Team2",
+    "leaderName": "Team2 Leader",
+    "leaderEmail": "team2@example.com",
+    "accessCode": "aval2",
+    "points": 0,
+    "roundsPlayed": [],
+    "status": "not_started"
+  },
+  {
+    "teamName": "Team3",
+    "leaderName": "Team3 Leader",
+    "leaderEmail": "team3@example.com",
+    "accessCode": "aval3",
+    "points": 0,
+    "roundsPlayed": [],
+    "status": "not_started"
+  }
+]

@@ -1,6 +1,7 @@
 import Team from "../models/team.model.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { ApiError } from "../utils/ApiError.js";
 
 const getLeaderboard = asyncHandler(async (req, res) => {
   const teams = await Team.find().sort({ points: -1 });

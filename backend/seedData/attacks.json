@@ -1,0 +1,32 @@
+[
+  {
+    "attackName": "Multiple Submit",
+    "attackType": "multiple_submit",
+    "description": "Adds extra submit controls during a question.",
+    "configuration": {
+      "buttonCount": 3,
+      "maxSubmissions": 3
+    },
+    "isActive": true
+  },
+  {
+    "attackName": "Blackout",
+    "attackType": "blackout",
+    "description": "Temporarily obscures the game area.",
+    "configuration": {
+      "delay": 5,
+      "duration": 10
+    },
+    "isActive": true
+  },
+  {
+    "attackName": "Blur",
+    "attackType": "blur",
+    "description": "Temporarily blurs the game area.",
+    "configuration": {
+      "delay": 3,
+      "duration": 8
+    },
+    "isActive": true
+  }
+]

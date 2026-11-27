@@ -2,6 +2,7 @@ import GameRound from "../models/gameRound.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import Attack from "../models/attack.model.js";
 
 const getRoundById = asyncHandler(async (req, res) => {
   const { roundId } = req.params;
@@ -10,15 +11,10 @@ const getRoundById = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Round ID is required");
   }
 
-  const round = await GameRound.findById(roundId)
-    .populate({
-      path: "questions",
-      select: "-answerKey",
-    })
-    .populate({
-      path: "attack",
-      select: "attackName attackType description configuration",
-    });
+  const round = await GameRound.findById(roundId).populate({
+    path: "attack",
+    select: "attackName attackType description configuration",
+  });
 
   if (!round) {
     throw new ApiError(404, "Round not found");
@@ -43,9 +39,16 @@ const getRoundById = asyncHandler(async (req, res) => {
     }
   }
 
+  const roundData = round.toObject();
+  if (round.roundType === "assessment") {
+    delete roundData.questions;
+  }
+
   return res
     .status(200)
-    .json(new ApiResponse(200, { round }, "Round fetched successfully"));
+    .json(
+      new ApiResponse(200, { round: roundData }, "Round fetched successfully"),
+    );
 });
 
 export { getRoundById };

@@ -1,0 +1,87 @@
+[
+  {
+    "roundNumber": 1,
+    "roundName": "BODMAS Round",
+    "roundType": "assessment",
+    "roundDescription": "Solve BODMAS questions.",
+    "duration": 900,
+    "status": "active",
+    "questions": [
+      "R1Q1"
+    ],
+    "gameConfig": {
+      "gameType": "bodmas",
+      "title": "BODMAS",
+      "description": "Evaluate each expression using the order of operations and enter its value."
+    },
+    "attackEnabled": true,
+    "attack": "Multiple Submit"
+  },
+  {
+    "roundNumber": 2,
+    "roundName": "Credit Earning Round",
+    "roundType": "credit_earning",
+    "roundDescription": "Play the sample target-tapping game to earn credits.",
+    "duration": 600,
+    "status": "active",
+    "questions": [],
+    "gameConfig": {
+      "gameType": "target_tap",
+      "instructions": "Tap the targets before time runs out.",
+      "targetCount": 10,
+      "pointsPerTarget": 2
+    },
+    "attackEnabled": false
+  },
+  {
+    "roundNumber": 3,
+    "roundName": "Missing Letters Round",
+    "roundType": "assessment",
+    "roundDescription": "Complete missing-letter questions.",
+    "duration": 900,
+    "status": "active",
+    "questions": [
+      "R1Q2"
+    ],
+    "gameConfig": {
+      "gameType": "missing_letters",
+      "title": "Missing Letters",
+      "description": "Enter the missing letter that completes each pattern."
+    },
+    "attackEnabled": false
+  },
+  {
+    "roundNumber": 4,
+    "roundName": "Turtle Family Round",
+    "roundType": "assessment",
+    "roundDescription": "Answer turtle-family questions.",
+    "duration": 900,
+    "status": "active",
+    "questions": [
+      "R1Q3"
+    ],
+    "gameConfig": {
+      "gameType": "turtle_family",
+      "title": "Turtle Family",
+      "description": "Answer each question about the turtle family."
+    },
+    "attackEnabled": false
+  },
+  {
+    "roundNumber": 5,
+    "roundName": "Sudoku Round",
+    "roundType": "assessment",
+    "roundDescription": "Complete Sudoku questions.",
+    "duration": 900,
+    "status": "active",
+    "questions": [
+      "R1Q4"
+    ],
+    "gameConfig": {
+      "gameType": "sudoku",
+      "title": "Sudoku",
+      "description": "Fill each empty cell of the 4x4 grid with a number from 1 to 4 so no row or column repeats a number."
+    },
+    "attackEnabled": false
+  }
+]

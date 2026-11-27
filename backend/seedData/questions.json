@@ -1,0 +1,53 @@
+[
+  {
+    "questionCode": "R1Q1",
+    "questionType": "bodmas",
+    "questionData": {
+      "expression": "8 + 4 * 2"
+    },
+    "answerKey": 16,
+    "points": 10,
+    "isActive": true
+  },
+  {
+    "questionCode": "R1Q2",
+    "questionType": "missing_letters",
+    "questionData": {
+      "pattern": "C_T",
+      "missingIndex": 1
+    },
+    "answerKey": "A",
+    "points": 10,
+    "isActive": true
+  },
+  {
+    "questionCode": "R1Q3",
+    "questionType": "turtle_family",
+    "questionData": {
+      "prompt": "What is a baby turtle called?"
+    },
+    "answerKey": "Hatchling",
+    "points": 10,
+    "isActive": true
+  },
+  {
+    "questionCode": "R1Q4",
+    "questionType": "sudoku",
+    "questionData": {
+      "grid": [
+        [1, 0, 3, 4],
+        [3, 4, 0, 2],
+        [2, 1, 4, 0],
+        [4, 3, 2, 1]
+      ]
+    },
+    "answerKey": [
+      [1, 2, 3, 4],
+      [3, 4, 1, 2],
+      [2, 1, 4, 3],
+      [4, 3, 2, 1]
+    ],
+    "points": 20,
+    "isActive": true
+  }
+]
