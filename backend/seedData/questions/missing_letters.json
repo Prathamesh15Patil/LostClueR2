@@ -1,0 +1,327 @@
+[
+  {
+    "questionCode": "ML-01",
+    "questionType": "missing_letters",
+    "difficulty": "easy",
+    "questionData": {
+      "pattern": "C_T",
+      "missingIndex": 1,
+      "hint": "A small furry pet that purrs."
+    },
+    "answerKey": "A",
+    "points": 10,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-02",
+    "questionType": "missing_letters",
+    "difficulty": "easy",
+    "questionData": {
+      "pattern": "D_G",
+      "missingIndex": 1,
+      "hint": "A loyal pet that barks."
+    },
+    "answerKey": "O",
+    "points": 10,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-03",
+    "questionType": "missing_letters",
+    "difficulty": "easy",
+    "questionData": {
+      "pattern": "S_N",
+      "missingIndex": 1,
+      "hint": "The star our planet orbits."
+    },
+    "answerKey": "U",
+    "points": 10,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-04",
+    "questionType": "missing_letters",
+    "difficulty": "easy",
+    "questionData": {
+      "pattern": "FI_H",
+      "missingIndex": 2,
+      "hint": "It swims and breathes through gills."
+    },
+    "answerKey": "S",
+    "points": 10,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-05",
+    "questionType": "missing_letters",
+    "difficulty": "easy",
+    "questionData": {
+      "pattern": "TR_E",
+      "missingIndex": 2,
+      "hint": "It has a trunk, branches and leaves."
+    },
+    "answerKey": "E",
+    "points": 10,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-06",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "ELEP_ANT",
+      "missingIndex": 4,
+      "hint": "The largest land animal, with a trunk."
+    },
+    "answerKey": "H",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-07",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "TURT_E",
+      "missingIndex": 4,
+      "hint": "A reptile that carries its shell on its back."
+    },
+    "answerKey": "L",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-08",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "BALL_ON",
+      "missingIndex": 4,
+      "hint": "Floats when filled with air and pops easily."
+    },
+    "answerKey": "O",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-09",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "TREAS_RE",
+      "missingIndex": 5,
+      "hint": "What pirates bury and maps lead to."
+    },
+    "answerKey": "U",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-10",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "COM_ASS",
+      "missingIndex": 3,
+      "hint": "Its needle points north."
+    },
+    "answerKey": "P",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-11",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "PYR_MID",
+      "missingIndex": 3,
+      "hint": "An ancient Egyptian tomb with triangular sides."
+    },
+    "answerKey": "A",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-12",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "LANT_RN",
+      "missingIndex": 4,
+      "hint": "A portable light you carry by its handle."
+    },
+    "answerKey": "E",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-13",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "JUN_LE",
+      "missingIndex": 3,
+      "hint": "A thick, hot, tropical forest."
+    },
+    "answerKey": "G",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-14",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "MYST_RY",
+      "missingIndex": 4,
+      "hint": "Something unexplained that needs solving."
+    },
+    "answerKey": "E",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-15",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "CAS_LE",
+      "missingIndex": 3,
+      "hint": "A fortified home of kings and queens."
+    },
+    "answerKey": "T",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-16",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "DOLP_IN",
+      "missingIndex": 4,
+      "hint": "An intelligent sea mammal that clicks and whistles."
+    },
+    "answerKey": "H",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-17",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "VOL_ANO",
+      "missingIndex": 3,
+      "hint": "A mountain that erupts lava."
+    },
+    "answerKey": "C",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-18",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "BRI_GE",
+      "missingIndex": 3,
+      "hint": "It lets you cross a river."
+    },
+    "answerKey": "D",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-19",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "KEYBO_RD",
+      "missingIndex": 5,
+      "hint": "You type on it."
+    },
+    "answerKey": "A",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-20",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "PLAN_T",
+      "missingIndex": 4,
+      "hint": "Earth is one of these."
+    },
+    "answerKey": "E",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-21",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "RAIN_OW",
+      "missingIndex": 4,
+      "hint": "Seven colours in the sky after rain."
+    },
+    "answerKey": "B",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-22",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "CRYST_L",
+      "missingIndex": 5,
+      "hint": "A clear, sparkling mineral."
+    },
+    "answerKey": "A",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-23",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "HORI_ON",
+      "missingIndex": 4,
+      "hint": "The line where the sky meets the earth."
+    },
+    "answerKey": "Z",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-24",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "SCIE_CE",
+      "missingIndex": 4,
+      "hint": "The study of nature through experiments."
+    },
+    "answerKey": "N",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-25",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "ANCH_R",
+      "missingIndex": 4,
+      "hint": "It holds a ship in place."
+    },
+    "answerKey": "O",
+    "points": 15,
+    "isActive": true
+  }
+]

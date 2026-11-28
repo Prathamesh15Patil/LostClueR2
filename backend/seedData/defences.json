@@ -4,9 +4,9 @@
     "attack": "Multiple Submit",
     "level": "basic",
     "cost": 5,
-    "description": "Basic protection against extra submit controls.",
+    "description": "Decoy buttons appear 5 seconds after each question starts.",
     "configuration": {
-      "reduction": 0.25
+      "decoyDelaySeconds": 5
     },
     "isActive": true
   },
@@ -15,9 +15,9 @@
     "attack": "Multiple Submit",
     "level": "advanced",
     "cost": 10,
-    "description": "Improved protection against extra submit controls.",
+    "description": "Only one decoy button appears on each question.",
     "configuration": {
-      "reduction": 0.5
+      "buttonCount": 2
     },
     "isActive": true
   },
@@ -26,9 +26,9 @@
     "attack": "Multiple Submit",
     "level": "premium",
     "cost": 15,
-    "description": "Maximum protection against extra submit controls.",
+    "description": "No decoy buttons appear.",
     "configuration": {
-      "reduction": 1
+      "buttonCount": 1
     },
     "isActive": true
   },
@@ -37,9 +37,9 @@
     "attack": "Blackout",
     "level": "basic",
     "cost": 5,
-    "description": "Basic protection against blackout effects.",
+    "description": "The first blackout is delayed by 10 seconds.",
     "configuration": {
-      "reduction": 0.25
+      "firstDelayBonus": 10
     },
     "isActive": true
   },
@@ -48,9 +48,9 @@
     "attack": "Blackout",
     "level": "advanced",
     "cost": 10,
-    "description": "Improved protection against blackout effects.",
+    "description": "Each blackout lasts half as long.",
     "configuration": {
-      "reduction": 0.5
+      "durationMultiplier": 0.5
     },
     "isActive": true
   },
@@ -59,9 +59,9 @@
     "attack": "Blackout",
     "level": "premium",
     "cost": 15,
-    "description": "Maximum protection against blackout effects.",
+    "description": "Blackouts are prevented.",
     "configuration": {
-      "reduction": 1
+      "occurrences": 0
     },
     "isActive": true
   },
@@ -70,9 +70,9 @@
     "attack": "Blur",
     "level": "basic",
     "cost": 5,
-    "description": "Basic protection against blur effects.",
+    "description": "The first blur is delayed by 10 seconds.",
     "configuration": {
-      "reduction": 0.25
+      "firstDelayBonus": 10
     },
     "isActive": true
   },
@@ -81,9 +81,9 @@
     "attack": "Blur",
     "level": "advanced",
     "cost": 10,
-    "description": "Improved protection against blur effects.",
+    "description": "Each blur lasts half as long.",
     "configuration": {
-      "reduction": 0.5
+      "durationMultiplier": 0.5
     },
     "isActive": true
   },
@@ -92,9 +92,75 @@
     "attack": "Blur",
     "level": "premium",
     "cost": 15,
-    "description": "Maximum protection against blur effects.",
+    "description": "Blur effects are prevented.",
     "configuration": {
-      "reduction": 1
+      "occurrences": 0
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Time Guard Basic",
+    "attack": "Time Penalty",
+    "level": "basic",
+    "cost": 5,
+    "description": "Reduces the time lost to a wrong answer.",
+    "configuration": {
+      "penaltySeconds": 10
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Time Guard Advanced",
+    "attack": "Time Penalty",
+    "level": "advanced",
+    "cost": 10,
+    "description": "Greatly reduces the time lost to a wrong answer.",
+    "configuration": {
+      "penaltySeconds": 5
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Time Guard Premium",
+    "attack": "Time Penalty",
+    "level": "premium",
+    "cost": 15,
+    "description": "Wrong answers no longer cost any time.",
+    "configuration": {
+      "penaltySeconds": 0
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Shake Guard Basic",
+    "attack": "Screen Shake",
+    "level": "basic",
+    "cost": 5,
+    "description": "Each shake lasts half as long.",
+    "configuration": {
+      "durationMultiplier": 0.5
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Shake Guard Advanced",
+    "attack": "Screen Shake",
+    "level": "advanced",
+    "cost": 10,
+    "description": "Half as many shakes during the round.",
+    "configuration": {
+      "occurrencesMultiplier": 0.5
+    },
+    "isActive": true
+  },
+  {
+    "defenceName": "Shake Guard Premium",
+    "attack": "Screen Shake",
+    "level": "premium",
+    "cost": 15,
+    "description": "Shaking is prevented.",
+    "configuration": {
+      "occurrences": 0
     },
     "isActive": true
   }

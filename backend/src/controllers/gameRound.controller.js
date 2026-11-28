@@ -1,8 +1,39 @@
 import GameRound from "../models/gameRound.model.js";
+import RoundProgress from "../models/roundProgress.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import Attack from "../models/attack.model.js";
+
+// All rounds in play order, with this team's progress status for each.
+const getAllRounds = asyncHandler(async (req, res) => {
+  const [rounds, progresses] = await Promise.all([
+    GameRound.find()
+      .sort({ roundNumber: 1 })
+      .select(
+        "roundNumber roundName roundType roundDescription duration status attackEnabled gameConfig.gameType gameConfig.title",
+      )
+      .lean(),
+    RoundProgress.find({ team: req.team._id }).select("round status").lean(),
+  ]);
+
+  const statusByRound = new Map(
+    progresses.map((progress) => [String(progress.round), progress.status]),
+  );
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        rounds: rounds.map((round) => ({
+          ...round,
+          progressStatus: statusByRound.get(String(round._id)) ?? "not_started",
+        })),
+      },
+      "Rounds fetched successfully",
+    ),
+  );
+});
 
 const getRoundById = asyncHandler(async (req, res) => {
   const { roundId } = req.params;
@@ -36,6 +67,9 @@ const getRoundById = asyncHandler(async (req, res) => {
         delay: config.delay,
         duration: config.duration,
       };
+    } else {
+      // Other attack types (e.g. time_penalty) keep their configuration private.
+      round.attack.configuration = {};
     }
   }
 
@@ -51,4 +85,4 @@ const getRoundById = asyncHandler(async (req, res) => {
     );
 });
 
-export { getRoundById };
+export { getAllRounds, getRoundById };

@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import mongoose from "mongoose";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 import Team from "../src/models/team.model.js";
@@ -22,6 +22,17 @@ const readSeedFile = async (filename) =>
       "utf8",
     ),
   );
+
+// Every file in seedData/questions holds the questions of one game.
+const readQuestionFiles = async () => {
+  const folder = fileURLToPath(new URL("../seedData/questions/", import.meta.url));
+  const files = (await readdir(folder)).filter((f) => f.endsWith(".json")).sort();
+  const questions = [];
+  for (const file of files) {
+    questions.push(...JSON.parse(await readFile(`${folder}${file}`, "utf8")));
+  }
+  return questions;
+};
 
 // Runs before any data is deleted so a bad seed file cannot wipe the database.
 const validateSeedData = async ({
@@ -108,6 +119,12 @@ const validateSeedData = async ({
       throw new Error(`Round "${round.roundName}" is invalid: ${error.message}`);
     }
   }
+
+  for (const questionCode of questionsByCode.keys()) {
+    if (!assignedCodes.has(questionCode)) {
+      throw new Error(`Question "${questionCode}" is not used by any round`);
+    }
+  }
 };
 
 const runSeed = async () => {
@@ -126,7 +143,7 @@ const runSeed = async () => {
   const [teams, gameRounds, questions, attacks, defences] = await Promise.all([
     readSeedFile("teams.json"),
     readSeedFile("gameRounds.json"),
-    readSeedFile("questions.json"),
+    readQuestionFiles(),
     readSeedFile("attacks.json"),
     readSeedFile("defences.json"),
   ]);

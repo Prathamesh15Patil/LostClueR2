@@ -22,6 +22,12 @@ const questionSchema = new mongoose.Schema(
       required: true,
     },
 
+    // Optional. Easy questions are served first in each team's question order.
+    difficulty: {
+      type: String,
+      enum: ["easy", "mid"],
+    },
+
     // Actual question/game configuration
     questionData: {
       type: mongoose.Schema.Types.Mixed,

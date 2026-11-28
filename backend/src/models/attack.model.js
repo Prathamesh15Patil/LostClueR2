@@ -11,7 +11,7 @@ const attackSchema = new mongoose.Schema(
 
     attackType: {
       type: String,
-      enum: ["multiple_submit", "blackout", "blur"],
+      enum: ["multiple_submit", "blackout", "blur", "time_penalty", "screen_shake"],
       required: true,
     },
 

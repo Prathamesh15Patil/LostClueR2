@@ -88,7 +88,7 @@ const generateUniqueAccessCode = async () => {
 };
 
 const generateAccessCode = asyncHandler(async (req, res) => {
-  const { teamName } = req.body ?? {};
+  const { teamName, leaderName, leaderEmail } = req.body ?? {};
 
   if (
     typeof teamName !== "string" ||
@@ -99,6 +99,15 @@ const generateAccessCode = asyncHandler(async (req, res) => {
       "Team name must contain 1 to 40 letters or numbers.",
     );
   }
+  if (typeof leaderName !== "string" || !leaderName.trim()) {
+    throw new ApiError(400, "Leader name is required.");
+  }
+  if (
+    typeof leaderEmail !== "string" ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leaderEmail.trim())
+  ) {
+    throw new ApiError(400, "A valid leader email is required.");
+  }
 
   const generatedTeamName = await allocateTeamName(teamName.trim());
   const accessCode = await generateUniqueAccessCode();
@@ -106,6 +115,8 @@ const generateAccessCode = asyncHandler(async (req, res) => {
     {
       purpose: "team-registration-preview",
       teamName: generatedTeamName,
+      leaderName: leaderName.trim(),
+      leaderEmail: leaderEmail.trim(),
       accessCode,
     },
     getAdminJwtSecret(),
@@ -121,6 +132,8 @@ const generateAccessCode = asyncHandler(async (req, res) => {
       {
         teamId: generatedTeamName,
         teamName: generatedTeamName,
+        leaderName: leaderName.trim(),
+        leaderEmail: leaderEmail.trim(),
         accessCode,
         previewToken,
         expiresInSeconds: 900,
@@ -152,6 +165,8 @@ const registerTeam = asyncHandler(async (req, res) => {
     typeof preview !== "object" ||
     preview.purpose !== "team-registration-preview" ||
     typeof preview.teamName !== "string" ||
+    typeof preview.leaderName !== "string" ||
+    typeof preview.leaderEmail !== "string" ||
     typeof preview.accessCode !== "string" ||
     !/^\d{6}$/.test(preview.accessCode)
   ) {
@@ -162,6 +177,8 @@ const registerTeam = asyncHandler(async (req, res) => {
   try {
     team = await Team.create({
       teamName: preview.teamName,
+      leaderName: preview.leaderName,
+      leaderEmail: preview.leaderEmail,
       accessCode: preview.accessCode,
     });
   } catch (error) {

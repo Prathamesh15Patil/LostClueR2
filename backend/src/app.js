@@ -31,4 +31,30 @@ app.use("/api/leaderboard", leaderboardRouter);
 import adminRouter from "./routes/admin.route.js";
 app.use("/api/admin", adminRouter);
 
+// Sends every error as JSON instead of an HTML page.
+app.use((error, _req, res, next) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  const statusCode =
+    Number.isInteger(error.statusCode) &&
+    error.statusCode >= 400 &&
+    error.statusCode <= 599
+      ? error.statusCode
+      : 500;
+
+  if (statusCode >= 500) {
+    console.error(error);
+  }
+
+  return res.status(statusCode).json({
+    success: false,
+    message:
+      statusCode >= 500 && process.env.NODE_ENV === "production"
+        ? "Internal server error"
+        : error.message,
+  });
+});
+
 export default app;

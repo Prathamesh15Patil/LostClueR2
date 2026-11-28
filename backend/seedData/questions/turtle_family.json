@@ -1,0 +1,132 @@
+[
+  {
+    "questionCode": "TUR-01",
+    "questionType": "turtle_family",
+    "questionData": {
+      "chapter": "Chapter 1 - The Family Diary",
+      "title": "The Two Little Explorers",
+      "prompt": "Tara and Toby's combined age is 26 years, and Tara is 8 years older than Toby. What are their individual ages?",
+      "options": { "A": "16 and 10", "B": "17 and 9", "C": "18 and 8", "D": "19 and 7" }
+    },
+    "answerKey": "B",
+    "points": 10,
+    "isActive": true
+  },
+  {
+    "questionCode": "TUR-02",
+    "questionType": "turtle_family",
+    "questionData": {
+      "chapter": "Chapter 1 - The Family Diary",
+      "title": "The Father's Secret",
+      "prompt": "Toby is 9 years old, and his father was 30 years old when Toby was born. How old is his father now?",
+      "options": { "A": "37", "B": "38", "C": "39", "D": "40" }
+    },
+    "answerKey": "C",
+    "points": 10,
+    "isActive": true
+  },
+  {
+    "questionCode": "TUR-03",
+    "questionType": "turtle_family",
+    "questionData": {
+      "chapter": "Chapter 1 - The Family Diary",
+      "title": "Who Is Mira?",
+      "prompt": "Mira is the daughter of the only sister of Tara and Toby's father. How is Mira related to Tara?",
+      "options": { "A": "Niece", "B": "Aunt", "C": "Cousin", "D": "Sister" }
+    },
+    "answerKey": "C",
+    "points": 10,
+    "isActive": true
+  },
+  {
+    "questionCode": "TUR-04",
+    "questionType": "turtle_family",
+    "questionData": {
+      "chapter": "Chapter 2 - The Hidden Map",
+      "title": "Grandfather's Appointment",
+      "prompt": "Grandfather buried the first clue on 12 March and asked the family to return exactly 45 days later. On which date should they return? Assume it is a non-leap year.",
+      "options": { "A": "25 April", "B": "26 April", "C": "27 April", "D": "28 April" }
+    },
+    "answerKey": "B",
+    "points": 10,
+    "isActive": true
+  },
+  {
+    "questionCode": "TUR-05",
+    "questionType": "turtle_family",
+    "questionData": {
+      "chapter": "Chapter 2 - The Hidden Map",
+      "title": "The Mysterious Oak Tree",
+      "prompt": "Starting from an oak tree, the family walks 8 km north, 6 km east, 3 km south and 6 km west. Where are they now relative to the starting point?",
+      "options": { "A": "5 km North", "B": "5 km South", "C": "3 km East", "D": "3 km West" }
+    },
+    "answerKey": "A",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "TUR-06",
+    "questionType": "turtle_family",
+    "questionData": {
+      "chapter": "Chapter 2 - The Hidden Map",
+      "title": "The Number Engraved on the Stone",
+      "prompt": "Near the oak tree, the family discovers a stone with the sequence 3, 8, 18, 38, 78, ?. What number comes next?",
+      "options": { "A": "148", "B": "156", "C": "158", "D": "160" }
+    },
+    "answerKey": "C",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "TUR-07",
+    "questionType": "turtle_family",
+    "questionData": {
+      "chapter": "Chapter 3 - The Forest Crossing",
+      "title": "The Flooded Crossing",
+      "prompt": "The family travels 36 km at 12 km/h, rests for 30 minutes, and then travels another 24 km at 8 km/h. If they start at 7:15 AM, when will they arrive?",
+      "options": { "A": "12:45 PM", "B": "1:15 PM", "C": "1:45 PM", "D": "2:15 PM" }
+    },
+    "answerKey": "C",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "TUR-08",
+    "questionType": "turtle_family",
+    "questionData": {
+      "chapter": "Chapter 3 - The Forest Crossing",
+      "title": "The Water Supply",
+      "prompt": "Four turtles consume 10 litres of water in 5 days. At the same consumption rate, how much water will six turtles need for 8 days?",
+      "options": { "A": "18 litres", "B": "20 litres", "C": "22 litres", "D": "24 litres" }
+    },
+    "answerKey": "D",
+    "points": 15,
+    "isActive": true
+  },
+  {
+    "questionCode": "TUR-09",
+    "questionType": "turtle_family",
+    "questionData": {
+      "chapter": "Chapter 4 - The Final Vault",
+      "title": "Three Chests, One Key",
+      "prompt": "Three chests A, B and C contain exactly one key. Their statements are: Chest A: \"The key is inside Chest A.\" Chest B: \"The key is NOT inside Chest A.\" Chest C: \"The key is NOT inside Chest C.\" If exactly ONE of these statements is true, which chest contains the key?",
+      "options": { "A": "Chest A", "B": "Chest B", "C": "Chest C", "D": "Cannot be determined" }
+    },
+    "answerKey": "C",
+    "points": 20,
+    "isActive": true
+  },
+  {
+    "questionCode": "TUR-10",
+    "questionType": "turtle_family",
+    "questionData": {
+      "chapter": "Chapter 4 - The Final Vault",
+      "title": "The Final Combination",
+      "prompt": "The vault combination uses three digits. First digit: Toby's age from Q1. Second digit: last digit of the answer to Q6. Third digit: number assigned to the chest containing the key in Q9 (A = 1, B = 2, C = 3). What is the combination?",
+      "options": { "A": "983", "B": "938", "C": "893", "D": "839" }
+    },
+    "answerKey": "A",
+    "points": 20,
+    "isActive": true
+  }
+]

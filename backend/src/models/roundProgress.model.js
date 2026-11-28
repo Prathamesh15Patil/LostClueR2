@@ -27,6 +27,40 @@ const roundProgressSchema = new mongoose.Schema(
       },
     ],
 
+    // This team's own question sequence, set once when the round starts.
+    questionOrder: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Question",
+      },
+    ],
+
+    // Per-game working state kept on the server, never sent to the client.
+    // Card game: { turn, cards } with the hidden faces of the current turn.
+    gameState: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+
+    // Start offsets (seconds from round start) of the timed attack, set once.
+    attackSchedule: [Number],
+
+    // Total seconds deducted by the time-penalty attack. Counted as extra
+    // elapsed time in every timer check.
+    penaltySeconds: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    // Penalty questions already penalized, so each costs time at most once.
+    penalizedQuestions: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Question",
+      },
+    ],
+
     pointsEarned: {
       type: Number,
       default: 0,

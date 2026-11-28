@@ -1,13 +1,58 @@
 [
   {
     "roundNumber": 1,
+    "roundName": "Credit Earning Round",
+    "roundType": "credit_earning",
+    "roundDescription": "Pick cards to earn points for buying defences. Stop whenever you like.",
+    "duration": 300,
+    "status": "active",
+    "questions": [],
+    "gameConfig": {
+      "gameType": "card_gamble",
+      "title": "Cat, Rock & Lion",
+      "description": "Pick one of three cards. A cat earns 5 points, a rock earns nothing and a lion costs 5 points. Stop whenever you like to keep your points.",
+      "cardValues": {
+        "cat": 5,
+        "rock": 0,
+        "lion": -5
+      },
+      "guaranteedCatTurns": 3
+    },
+    "attackEnabled": false
+  },
+  {
+    "roundNumber": 2,
     "roundName": "BODMAS Round",
     "roundType": "assessment",
     "roundDescription": "Solve BODMAS questions.",
-    "duration": 900,
+    "duration": 300,
     "status": "active",
     "questions": [
-      "R1Q1"
+      "BOD-01",
+      "BOD-02",
+      "BOD-03",
+      "BOD-04",
+      "BOD-05",
+      "BOD-06",
+      "BOD-07",
+      "BOD-08",
+      "BOD-09",
+      "BOD-10",
+      "BOD-11",
+      "BOD-12",
+      "BOD-13",
+      "BOD-14",
+      "BOD-15",
+      "BOD-16",
+      "BOD-17",
+      "BOD-18",
+      "BOD-19",
+      "BOD-20",
+      "BOD-21",
+      "BOD-22",
+      "BOD-23",
+      "BOD-24",
+      "BOD-25"
     ],
     "gameConfig": {
       "gameType": "bodmas",
@@ -18,70 +63,136 @@
     "attack": "Multiple Submit"
   },
   {
-    "roundNumber": 2,
-    "roundName": "Credit Earning Round",
-    "roundType": "credit_earning",
-    "roundDescription": "Play the sample target-tapping game to earn credits.",
-    "duration": 600,
-    "status": "active",
-    "questions": [],
-    "gameConfig": {
-      "gameType": "target_tap",
-      "instructions": "Tap the targets before time runs out.",
-      "targetCount": 10,
-      "pointsPerTarget": 2
-    },
-    "attackEnabled": false
-  },
-  {
     "roundNumber": 3,
     "roundName": "Missing Letters Round",
     "roundType": "assessment",
     "roundDescription": "Complete missing-letter questions.",
-    "duration": 900,
+    "duration": 300,
     "status": "active",
     "questions": [
-      "R1Q2"
+      "ML-01",
+      "ML-02",
+      "ML-03",
+      "ML-04",
+      "ML-05",
+      "ML-06",
+      "ML-07",
+      "ML-08",
+      "ML-09",
+      "ML-10",
+      "ML-11",
+      "ML-12",
+      "ML-13",
+      "ML-14",
+      "ML-15",
+      "ML-16",
+      "ML-17",
+      "ML-18",
+      "ML-19",
+      "ML-20",
+      "ML-21",
+      "ML-22",
+      "ML-23",
+      "ML-24",
+      "ML-25"
     ],
     "gameConfig": {
       "gameType": "missing_letters",
       "title": "Missing Letters",
       "description": "Enter the missing letter that completes each pattern."
     },
-    "attackEnabled": false
+    "attackEnabled": true,
+    "attack": "Time Penalty"
   },
   {
     "roundNumber": 4,
     "roundName": "Turtle Family Round",
     "roundType": "assessment",
-    "roundDescription": "Answer turtle-family questions.",
+    "roundDescription": "Help Tara and Toby solve their grandfather's puzzles to find the missing treasure.",
     "duration": 900,
     "status": "active",
     "questions": [
-      "R1Q3"
+      "TUR-01",
+      "TUR-02",
+      "TUR-03",
+      "TUR-04",
+      "TUR-05",
+      "TUR-06",
+      "TUR-07",
+      "TUR-08",
+      "TUR-09",
+      "TUR-10"
     ],
     "gameConfig": {
       "gameType": "turtle_family",
-      "title": "Turtle Family",
-      "description": "Answer each question about the turtle family."
+      "title": "Turtle Family - The Case of the Missing Treasure",
+      "description": "Tara and Toby found an old box in their grandfather's storeroom with a diary, a half-finished map and a mysterious sequence of numbers. Solve his 10 challenges in order to open the treasure vault. The final question uses answers from earlier ones.",
+      "fixedOrder": true
     },
-    "attackEnabled": false
+    "attackEnabled": true,
+    "attack": "Blur"
   },
   {
     "roundNumber": 5,
     "roundName": "Sudoku Round",
     "roundType": "assessment",
     "roundDescription": "Complete Sudoku questions.",
-    "duration": 900,
+    "duration": 300,
     "status": "active",
     "questions": [
-      "R1Q4"
+      "SUD-01",
+      "SUD-02",
+      "SUD-03",
+      "SUD-04",
+      "SUD-05",
+      "SUD-06",
+      "SUD-07",
+      "SUD-08",
+      "SUD-09",
+      "SUD-10"
     ],
     "gameConfig": {
       "gameType": "sudoku",
       "title": "Sudoku",
       "description": "Fill each empty cell of the 4x4 grid with a number from 1 to 4 so no row or column repeats a number."
     },
-    "attackEnabled": false
+    "attackEnabled": true,
+    "attack": "Blackout"
+  },
+  {
+    "roundNumber": 6,
+    "roundName": "Balloon Burst Round",
+    "roundType": "assessment",
+    "roundDescription": "Pump balloons for points before they burst.",
+    "duration": 300,
+    "status": "active",
+    "questions": [],
+    "gameConfig": {
+      "gameType": "balloon_burst",
+      "title": "Balloon Burst",
+      "description": "Click a balloon to pump it. Each click is worth 1 point, but if the balloon bursts you lose the points for that balloon. Press Next to keep your clicks and get the next balloon.",
+      "demoQuestion": {
+        "balloons": [
+          "red",
+          "blue",
+          "green"
+        ],
+        "explanation": "Click each balloon to see how long it lasts before it bursts. Remember these times for the round."
+      },
+      "balloonTypes": {
+        "red": {
+          "burstSeconds": 4
+        },
+        "blue": {
+          "burstSeconds": 6
+        },
+        "green": {
+          "burstSeconds": 8
+        }
+      },
+      "maxClicksPerSecond": 8
+    },
+    "attackEnabled": true,
+    "attack": "Screen Shake"
   }
 ]

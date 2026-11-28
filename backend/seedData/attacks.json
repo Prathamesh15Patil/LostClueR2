@@ -15,7 +15,8 @@
     "description": "Temporarily obscures the game area.",
     "configuration": {
       "delay": 5,
-      "duration": 10
+      "duration": 10,
+      "occurrences": 5
     },
     "isActive": true
   },
@@ -25,7 +26,35 @@
     "description": "Temporarily blurs the game area.",
     "configuration": {
       "delay": 3,
-      "duration": 8
+      "duration": 8,
+      "occurrences": 5
+    },
+    "isActive": true
+  },
+  {
+    "attackName": "Screen Shake",
+    "attackType": "screen_shake",
+    "description": "The game area shakes briefly, several times during the round.",
+    "configuration": {
+      "delay": 10,
+      "duration": 3,
+      "occurrences": 5
+    },
+    "isActive": true
+  },
+  {
+    "attackName": "Time Penalty",
+    "attackType": "time_penalty",
+    "description": "A wrong answer on a marked question deducts time from the round.",
+    "configuration": {
+      "penaltyQuestions": [
+        3,
+        6,
+        9,
+        12,
+        15
+      ],
+      "penaltySeconds": 15
     },
     "isActive": true
   }
