@@ -6,9 +6,9 @@ function LoginHeader() {
       <BrandMark />
       <p className="eyebrow">A TEAM PUZZLE CHALLENGE</p>
       <h1>
-        Technical
+        The
         <br />
-        Treasure Hunt
+        Lost Clue
       </h1>
       <span className="round-label">ROUND 02</span>
       <p className="login-brand__note">

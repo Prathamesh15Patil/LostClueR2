@@ -38,7 +38,7 @@ The frontend is a React 19 single-page application built with Vite and Tailwind 
 
 ### Defence and Round Flow
 
-- Added the defence shop with a three-minute breathing-period countdown.
+- Added the defence shop with a one-minute breathing-period countdown.
 - Added defence purchase states, insufficient-points states and mandatory-purchase messaging.
 - Added the server-driven round start and play flow.
 - Added round intro and optional balloon demo content.
@@ -49,6 +49,7 @@ The frontend is a React 19 single-page application built with Vite and Tailwind 
 
 - Added the credit card round with server-revealed cards and stop/keep-points completion.
 - Added BODMAS gameplay with real and decoy Submit buttons.
+- Updated Multiple Submit: 10 buttons normally, 5 with Basic defence, and all 10 with Advanced defence, which blinks the randomly selected active button three times on each question. Basic defence shows the active button immediately and reveals its four decoys after five seconds on each question.
 - Added Missing Letters gameplay with penalty-question warnings.
 - Added Turtle Family chapter and question navigation with previous-answer history.
 - Added the interactive 4x4 Sudoku grid.

@@ -4,8 +4,9 @@
     "attack": "Multiple Submit",
     "level": "basic",
     "cost": 5,
-    "description": "Decoy buttons appear 5 seconds after each question starts.",
+    "description": "Reduces the submit buttons to five. Decoys appear after 5 seconds.",
     "configuration": {
+      "buttonCount": 5,
       "decoyDelaySeconds": 5
     },
     "isActive": true
@@ -15,9 +16,9 @@
     "attack": "Multiple Submit",
     "level": "advanced",
     "cost": 10,
-    "description": "Only one decoy button appears on each question.",
+    "description": "Keeps all submit buttons, but the correct button blinks three times when a question loads.",
     "configuration": {
-      "buttonCount": 2
+      "highlightCorrectButton": true
     },
     "isActive": true
   },

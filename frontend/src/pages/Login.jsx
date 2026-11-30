@@ -10,10 +10,6 @@ function Login() {
           <LoginForm />
         </section>
       </div>
-      <footer className="screen-footer">
-        <span>TECHNICAL TREASURE HUNT</span>
-        <span>ROUND 02 · TEAM PORTAL</span>
-      </footer>
     </main>
   )
 }

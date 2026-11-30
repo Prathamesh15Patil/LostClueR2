@@ -26,6 +26,19 @@
   box-sizing: border-box;
 }
 
+/* Screen Shake attack: a quick side-to-side jolt of the game area. */
+@keyframes attack-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.attack-shake {
+  animation: attack-shake 0.3s linear infinite;
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;

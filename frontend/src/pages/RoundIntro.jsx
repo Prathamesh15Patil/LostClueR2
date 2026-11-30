@@ -4,6 +4,99 @@ import LoadingState from '../components/shared/LoadingState'
 import ErrorState from '../components/shared/ErrorState'
 import { useNavigate, useParams } from 'react-router'
 
+// A worked example for the round, from gameConfig.demoQuestion. It is shown
+// with its answer and is not scored.
+function DemoCard({ demo }) {
+  return (
+    <div className="mx-auto mt-7 max-w-xl rounded-xl border border-[#d7ad52]/20 bg-[#0c1a17] p-6 text-left">
+      <h2 className="text-center text-lg font-semibold">Demo</h2>
+      {demo.expression && <p className="mt-4 text-center text-2xl font-bold">{demo.expression}</p>}
+      {demo.pattern && (
+        <>
+          <p className="mt-4 text-center text-2xl font-bold tracking-[.3em]">{demo.pattern}</p>
+          <p className="mt-2 text-center text-sm text-[#f2cf79]">Hint: {demo.hint}</p>
+        </>
+      )}
+      {demo.prompt && <p className="mt-4 text-sm leading-6">{demo.prompt}</p>}
+      {demo.options && (
+        <div className="mt-3 grid gap-2">
+          {Object.entries(demo.options).map(([letter, text]) => (
+            <div key={letter} className={`rounded-md border px-3 py-2 text-sm ${letter === demo.answer ? 'border-green-400/60 bg-green-900/20' : 'border-[#d7ad52]/20'}`}>
+              <b className="mr-2">{letter}</b>{text}
+            </div>
+          ))}
+        </div>
+      )}
+      {demo.grid && (
+        <div className="mx-auto mt-4 grid w-48 grid-cols-4 overflow-hidden rounded-lg border border-[#d7ad52]/40">
+          {demo.grid.flat().map((value, i) => (
+            <div key={i} className={`grid h-12 place-items-center border border-[#d7ad52]/20 font-bold ${value ? '' : 'bg-[#d7ad52]/20 text-[#f2cf79]'}`}>
+              {value || '?'}
+            </div>
+          ))}
+        </div>
+      )}
+      {demo.answer && !demo.options && (
+        <p className="mt-4 text-center text-sm">Answer: <b className="text-[#f2cf79]">{demo.answer}</b></p>
+      )}
+      <p className="mt-4 text-sm leading-6 text-[#a7afa3]">{demo.explanation}</p>
+    </div>
+  )
+}
+
+// One balloon at a time. Each click pumps it and it bursts on its colour's
+// burst click. The click count is never shown, so players count for themselves.
+function BalloonDemo({ config }) {
+  const [color, setColor] = useState('red')
+  const [clicks, setClicks] = useState({})
+  const burstClicks = config.balloonTypes?.[color]?.burstClicks
+  const count = clicks[color] ?? 0
+  const burst = Number.isFinite(burstClicks) && count >= burstClicks
+
+  function setCount(value) {
+    setClicks((all) => ({ ...all, [color]: value }))
+  }
+
+  return (
+    <div className="mx-auto mt-7 max-w-xl rounded-xl border border-[#d7ad52]/20 bg-[#0c1a17] p-6">
+      <h2 className="text-lg font-semibold">Balloon Demo</h2>
+      <p className="mt-2 text-sm text-[#a7afa3]">{config.demoQuestion?.explanation}</p>
+      <div className="mt-4 flex justify-center gap-2">
+        {['red', 'blue', 'green'].map((option) => (
+          <button
+            key={option}
+            type="button"
+            onClick={() => setColor(option)}
+            className={`rounded-md border px-4 py-1 text-sm capitalize ${option === color ? 'border-[#d7ad52] bg-[#d7ad52]/15 text-[#f2cf79]' : 'border-[#d7ad52]/25 text-[#a7afa3]'}`}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+      <div className="mt-5 grid min-h-80 place-items-center overflow-hidden">
+        <button type="button" disabled={burst} onClick={() => setCount(count + 1)}>
+          <img
+            src={`/balloon/${color}_balloon_${burst ? 'burst' : 'plane'}.png`}
+            alt={`${color} balloon`}
+            draggable={false}
+            className="h-44 w-auto select-none transition-transform duration-100"
+            style={burst ? undefined : { transform: `scale(${Math.min(1 + count * 0.03, 1.4)})` }}
+          />
+        </button>
+      </div>
+      {burst && (
+        <button
+          type="button"
+          onClick={() => setCount(0)}
+          className="mt-3 rounded-md border border-[#d7ad52]/40 px-5 py-2 text-sm hover:bg-[#d7ad52]/10"
+        >
+          Try again
+        </button>
+      )}
+    </div>
+  )
+}
+
 export default function RoundIntro() {
   const { roundId } = useParams()
   const navigate = useNavigate()
@@ -19,8 +112,7 @@ export default function RoundIntro() {
     setStarting(true)
     setError('')
     try {
-      const startData = await apiRequest(`/rounds/${roundId}/start`, { method: 'POST', body: {} })
-      sessionStorage.setItem(`round:${roundId}`, JSON.stringify(startData))
+      await apiRequest(`/rounds/${roundId}/start`, { method: 'POST', body: {} })
       navigate(`/round/${roundId}/play`)
     } catch (e) {
       setError(e.message)
@@ -40,19 +132,9 @@ export default function RoundIntro() {
         <span className="text-xs font-bold tracking-[.18em] text-[#d7ad52]">ROUND {round.roundNumber}</span>
         <h1 className="mt-3 text-4xl font-semibold md:text-5xl">{round.roundName}</h1>
         <p className="mx-auto mt-5 max-w-2xl leading-7 text-[#b8c2b5]">{round.roundDescription || round.gameConfig?.description}</p>
-        {isBalloon && (
-          <div className="mx-auto mt-7 max-w-xl rounded-xl border border-[#d7ad52]/20 bg-[#0c1a17] p-6">
-            <h2 className="text-lg font-semibold">Balloon Demo</h2>
-            <p className="mt-2 text-sm text-[#a7afa3]">Click a balloon repeatedly to pump it, then press Next to bank your clicks. Watch for the red, blue and green burst speeds.</p>
-            <div className="mt-5 flex items-end justify-center gap-7">
-              {['red','blue','green'].map((color) => (
-                <div key={color} className="grid gap-2 text-xs text-[#a7afa3]">
-                  <div className={`mx-auto h-16 w-14 rounded-full ${color === 'red' ? 'bg-red-500' : color === 'blue' ? 'bg-blue-500' : 'bg-green-500'}`} />
-                  {color}
-                </div>
-              ))}
-            </div>
-          </div>
+        {isBalloon && <BalloonDemo config={round.gameConfig} />}
+        {!isBalloon && round.gameConfig?.demoQuestion && (
+          <DemoCard demo={round.gameConfig.demoQuestion} />
         )}
         {error && <p role="alert" className="mt-5 text-sm text-[#f0a29b]">{error}</p>}
         <button disabled={starting} onClick={start} className="mt-8 rounded-md bg-[#d7ad52] px-8 py-3 font-bold text-[#081311] disabled:opacity-60">

@@ -57,7 +57,7 @@ const getRoundById = asyncHandler(async (req, res) => {
 
     if (round.attack.attackType === "multiple_submit") {
       round.attack.configuration = {
-        buttonCount: config.buttonCount,
+        buttonCount: 10,
       };
     } else if (
       round.attack.attackType === "blackout" ||

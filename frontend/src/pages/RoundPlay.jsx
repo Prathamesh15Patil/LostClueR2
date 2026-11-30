@@ -5,15 +5,17 @@ import LoadingState from '../components/shared/LoadingState'
 import ErrorState from '../components/shared/ErrorState'
 import { formatTime, remainingSeconds } from '../components/shared/Timer'
 import { useNavigate, useParams } from 'react-router'
+import { toast } from 'react-toastify'
+
+// The same message shown again replaces the toast instead of stacking.
+const notifyError = (message) => toast.error(message, { toastId: message })
 
 export default function RoundPlay() {
   const { roundId } = useParams()
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [startData, setStartData] = useState(() => {
-    try { return JSON.parse(sessionStorage.getItem(`round:${roundId}`)) } catch { return null }
-  })
+  const [startData, setStartData] = useState(null)
   const [playData, setPlayData] = useState(null)
   const [question, setQuestion] = useState(null)
   const [answer, setAnswer] = useState('')
@@ -25,24 +27,23 @@ export default function RoundPlay() {
   const [turn, setTurn] = useState(null)
   const [teamPoints, setTeamPoints] = useState(0)
   const [history, setHistory] = useState([])
-  const [chapter, setChapter] = useState(1)
   const [grid, setGrid] = useState([])
   const [selectedCell, setSelectedCell] = useState(null)
   const [balloon, setBalloon] = useState(null)
   const [clicks, setClicks] = useState(0)
-  const [bursting, setBursting] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [completeStarted, setCompleteStarted] = useState(false)
+  const [confirmStop, setConfirmStop] = useState(false)
   const [elapsed, setElapsed] = useState(0)
 
   useEffect(() => {
     let current = true
     async function initialize() {
       try {
-        const start = startData || await apiRequest(`/rounds/${roundId}/start`, { method: 'POST', body: {} })
+        // Start is safe to repeat, so every load gets this team's own current state.
+        const start = await apiRequest(`/rounds/${roundId}/start`, { method: 'POST', body: {} })
         if (!current) return
         setStartData(start)
-        sessionStorage.setItem(`round:${roundId}`, JSON.stringify(start))
         const play = await apiRequest(`/rounds/${roundId}/play`, { method: 'POST', body: {} })
         if (!current) return
         setPlayData(play)
@@ -69,7 +70,7 @@ export default function RoundPlay() {
     }
     initialize()
     return () => { current = false }
-  }, [roundId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [roundId])
 
   useEffect(() => {
     if (!playData) return
@@ -84,19 +85,12 @@ export default function RoundPlay() {
   }, [playData, penalty])
 
   useEffect(() => {
-    if (!balloon) return
-    const burstSeconds = balloon.color === 'red' ? 4 : balloon.color === 'blue' ? 6 : 8
-    const timer = window.setTimeout(() => setBursting(true), burstSeconds * 1000)
-    return () => window.clearTimeout(timer)
-  }, [balloon])
-
-  useEffect(() => {
     if (
       remaining <= 0 &&
       playData?.startedAt &&
       Date.now() >=
         new Date(playData.startedAt).getTime() +
-          (playData.duration + penalty) * 1000 &&
+          (playData.duration - penalty) * 1000 &&
       !completeStarted
     ) {
       finishRound()
@@ -111,8 +105,9 @@ export default function RoundPlay() {
       sessionStorage.setItem(`round-summary:${roundId}`, JSON.stringify(result.progress))
       navigate(`/round/${roundId}/summary`)
     } catch (e) {
-      setError(e.message)
-      setCompleteStarted(false)
+      notifyError(e.message)
+      // Allows another attempt (the automatic one at the end of the round retries).
+      window.setTimeout(() => setCompleteStarted(false), 2000)
     }
   }
 
@@ -132,22 +127,30 @@ export default function RoundPlay() {
         setTeamPoints(result.teamPoints)
         if (question.questionType === 'turtle_family') {
           setHistory((items) => [...items, { title: question.questionData.title, answer: submittedAnswer }])
-          setChapter(question.questionData.chapter || chapter)
         }
         if (result.roundCompleted) {
           finishRound()
         } else {
           setQuestion(result.nextQuestion)
           setAnswer('')
-          if (result.nextQuestion?.questionType === 'turtle_family') setChapter(result.nextQuestion.questionData.chapter)
           if (result.nextQuestion?.questionType === 'sudoku') setGrid(result.nextQuestion.questionData.grid.map((row) => [...row]))
           setTimeout(() => setFeedback(''), 1200)
         }
       } else {
-        setFeedback(result.penaltyApplied ? `Wrong — ${result.penaltyApplied}s time penalty` : 'Wrong answer — try again')
+        if (result.pointsDeducted !== undefined) {
+          setTeamPoints(result.teamPoints)
+          setRoundPoints((value) => Math.max(0, value - result.pointsDeducted))
+        }
+        setFeedback(
+          result.penaltyApplied
+            ? `Wrong — ${result.penaltyApplied}s time penalty`
+            : result.pointsDeducted
+              ? `Wrong — ${result.pointsDeducted} points deducted`
+              : 'Wrong answer — try again',
+        )
       }
     } catch (e) {
-      setError(e.message)
+      notifyError(e.message)
     } finally {
       setSubmitting(false)
     }
@@ -167,7 +170,7 @@ export default function RoundPlay() {
       setTurn(result.nextTurn)
       setFeedback(`You picked ${result.picked} · points change ${result.pointsChange >= 0 ? '+' : ''}${result.pointsChange}`)
     } catch (e) {
-      setError(e.message)
+      notifyError(e.message)
     } finally {
       setSubmitting(false)
     }
@@ -190,15 +193,20 @@ export default function RoundPlay() {
       setTeamPoints(result.teamPoints)
       setBalloon(result.balloon)
       setClicks(0)
-      setBursting(false)
       setFeedback(result.burst ? 'Balloon burst — no points banked' : `Banked ${result.pointsBanked} points`)
     } catch (e) {
-      setError(e.message)
+      notifyError(e.message)
     } finally {
       setSubmitting(false)
     }
   }
 
+  // Question data holds the chapter as text, e.g. "Chapter 2 - The Hidden Map".
+  const chapterText = question?.questionData?.chapter ?? ''
+  const chapterNumber = Number(chapterText.match(/\d+/)?.[0]) || 1
+  // The balloon bursts on its colour's burst click, never by itself.
+  const burstClicks = startData?.round?.gameConfig?.balloonTypes?.[balloon?.color]?.burstClicks
+  const bursting = Number.isFinite(burstClicks) && clicks >= burstClicks
   const roundName = startData?.round?.roundName || playData?.roundName || 'Round'
   const roundNumber = startData?.round?.roundNumber || 1
   const gameType = startData?.round?.gameConfig?.gameType
@@ -206,21 +214,40 @@ export default function RoundPlay() {
   const timedDuration = startData?.attack?.configuration?.duration || 0
   const effectOn = ['blur','blackout','screen_shake'].includes(attackType) &&
     (startData?.attackSchedule || []).some((start) => elapsed >= start && elapsed < start + timedDuration)
+  // Whole seconds left of the blackout that is on right now.
+  const activeWindowStart = (startData?.attackSchedule || []).find(
+    (start) => elapsed >= start && elapsed < start + timedDuration,
+  )
+  const blackoutSecondsLeft = activeWindowStart === undefined
+    ? 0
+    : Math.ceil(activeWindowStart + timedDuration - elapsed)
   const attackEffect = effectOn
     ? attackType === 'blur' ? 'blur-sm'
       : attackType === 'blackout' ? 'relative after:absolute after:inset-0 after:z-50 after:bg-black'
-      : 'animate-pulse'
+      : 'attack-shake'
     : ''
 
   const multipleSubmit = attackType === 'multiple_submit'
-  const buttonCount = startData?.attack?.configuration?.buttonCount || 1
+  const buttonCount = startData?.attack?.configuration?.buttonCount ?? (multipleSubmit ? 10 : 1)
   const decoyDelay = startData?.attack?.configuration?.decoyDelaySeconds || 0
-  const [showDecoys, setShowDecoys] = useState(decoyDelay === 0)
+  const highlightCorrectButton = startData?.attack?.configuration?.highlightCorrectButton === true
+  const [decoysVisibleQuestionCode, setDecoysVisibleQuestionCode] = useState(null)
   useEffect(() => {
-    if (!decoyDelay) return
-    const timer = window.setTimeout(() => setShowDecoys(true), decoyDelay * 1000)
+    if (!decoyDelay || !question?.questionCode) return
+    const timer = window.setTimeout(
+      () => setDecoysVisibleQuestionCode(question.questionCode),
+      decoyDelay * 1000,
+    )
     return () => window.clearTimeout(timer)
-  }, [decoyDelay])
+  }, [decoyDelay, question?.questionCode])
+  // Every new BODMAS question picks a random working button among all the
+  // buttons on screen, so the real one is never always in the same place.
+  const activeSubmitButton = useMemo(
+    () => Math.floor(Math.random() * buttonCount),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [question?.questionCode, buttonCount],
+  )
+  const showDecoys = !decoyDelay || decoysVisibleQuestionCode === question?.questionCode
   const submitButtons = useMemo(() => Array.from({ length: buttonCount }, (_, i) => i), [buttonCount])
 
   if (loading) return <LoadingState message="Preparing the round…" />
@@ -261,7 +288,7 @@ export default function RoundPlay() {
           <div className="mt-7 flex flex-wrap items-center justify-end gap-3">
             <span className="mr-auto text-sm text-[#a7afa3]">Turn: {turn ?? 0} · Round gain: {roundPoints}</span>
             {cards && <button onClick={nextCardTurn} className="rounded-md bg-[#d7ad52] px-5 py-2 font-bold text-[#081311]">Next Turn →</button>}
-            <button onClick={finishRound} className="rounded-md border border-[#d7ad52]/40 px-5 py-2 text-sm hover:bg-[#d7ad52]/10">Stop / Keep My Points</button>
+            <button onClick={() => setConfirmStop(true)} className="rounded-md border border-[#d7ad52]/40 px-5 py-2 text-sm hover:bg-[#d7ad52]/10">Stop / Keep My Points</button>
           </div>
         </section>
       )}
@@ -274,8 +301,17 @@ export default function RoundPlay() {
               <div className="rounded-lg border border-[#d7ad52]/25 bg-[#10211d] px-5 py-6 text-3xl font-bold">{question.questionData.expression}</div>
               <input value={answer} onChange={(e) => setAnswer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submitAnswer(Number(answer))} placeholder="Enter your answer" type="number" className="mt-5 w-full rounded-lg border border-[#d7ad52]/25 bg-[#10211d] px-4 py-4 text-center outline-none focus:border-[#d7ad52]" />
               <div className="mt-5 flex flex-wrap justify-center gap-3">
-                {(!multipleSubmit || showDecoys) && submitButtons.map((i) => (
-                  <button key={i} disabled={submitting} onClick={() => i === (multipleSubmit ? 0 : i) && submitAnswer(Number(answer))} className="rounded-md bg-[#d7ad52] px-6 py-3 font-bold text-[#081311] disabled:opacity-50">Submit</button>
+                {submitButtons
+                  .filter((i) => showDecoys || !multipleSubmit || i === activeSubmitButton)
+                  .map((i) => (
+                  <button
+                    key={`${question.questionCode}-${i}`}
+                    disabled={submitting}
+                    onClick={() => (!multipleSubmit || i === activeSubmitButton) && submitAnswer(Number(answer))}
+                    className={`rounded-md bg-[#d7ad52] px-6 py-3 font-bold text-[#081311] disabled:opacity-50 ${highlightCorrectButton && i === activeSubmitButton ? 'animate-pulse [animation-duration:400ms] [animation-iteration-count:3]' : ''}`}
+                  >
+                    Submit
+                  </button>
                 ))}
               </div>
             </div>
@@ -286,7 +322,7 @@ export default function RoundPlay() {
               <h2 className="mb-5 text-xl font-semibold">Complete the Word</h2>
               <div className="flex justify-center gap-2 text-3xl font-bold">{question.questionData.pattern.split('').map((letter, i) => <span key={i} className={`grid h-14 w-12 place-items-center rounded-md border ${i === question.questionData.missingIndex ? 'border-[#d7ad52] bg-[#d7ad52]/15 text-[#f2cf79]' : 'border-[#d7ad52]/20 bg-[#10211d]'}`}>{letter === '_' ? ' ' : letter}</span>)}</div>
               <p className="mt-5 text-sm text-[#f2cf79]">Hint: {question.questionData.hint}</p>
-              <input maxLength={1} value={answer} onChange={(e) => setAnswer(e.target.value.toUpperCase())} onKeyDown={(e) => e.key === 'Enter' && submitAnswer(answer)} placeholder="Enter the missing letter" className="mt-5 w-full rounded-lg border border-[#d7ad52]/25 bg-[#10211d] px-4 py-4 text-center uppercase outline-none focus:border-[#d7ad52]" />
+              <input value={answer} onChange={(e) => setAnswer(e.target.value.toUpperCase())} onKeyDown={(e) => e.key === 'Enter' && submitAnswer(answer)} placeholder="Enter the complete word" className="mt-5 w-full rounded-lg border border-[#d7ad52]/25 bg-[#10211d] px-4 py-4 text-center uppercase outline-none focus:border-[#d7ad52]" />
               <button disabled={submitting} onClick={() => submitAnswer(answer)} className="mt-5 rounded-md bg-[#d7ad52] px-8 py-3 font-bold text-[#081311]">Submit</button>
             </div>
           )}
@@ -295,12 +331,13 @@ export default function RoundPlay() {
             <div className="grid gap-5 md:grid-cols-[220px_1fr_220px]">
               <aside className="rounded-lg border border-[#d7ad52]/20 bg-[#10211d] p-4">
                 <span className="text-xs text-[#d7ad52]">STORY PROGRESS</span>
-                {[1,2,3,4].map((n) => <div key={n} className={`mt-3 rounded-md px-3 py-2 text-sm ${n === chapter ? 'bg-[#d7ad52]/15 text-[#f2cf79]' : 'text-[#a7afa3]'}`}>Ch. {n}<br/><small>{['The Family Diary','The Hidden Map','The Forest Crossing','The Final Vault'][n-1]}</small></div>)}
+                {[1,2,3,4].map((n) => <div key={n} className={`mt-3 rounded-md px-3 py-2 text-sm ${n === chapterNumber ?'bg-[#d7ad52]/15 text-[#f2cf79]' : 'text-[#a7afa3]'}`}>Ch. {n}<br/><small>{['The Family Diary','The Hidden Map','The Forest Crossing','The Final Vault'][n-1]}</small></div>)}
               </aside>
               <div className="rounded-xl border border-[#d7ad52]/25 bg-[#f3edda] p-5 text-[#202820]">
-                <span className="text-xs font-bold text-[#8a6731]">Chapter {question.questionData.chapter}</span>
+                <span className="text-xs font-bold text-[#8a6731]">{chapterText}</span>
                 <h2 className="mt-2 text-2xl font-semibold">Q. {question.questionData.title}</h2>
                 <p className="mt-3 text-sm leading-6">{question.questionData.prompt}</p>
+                <p className="mt-2 text-xs font-semibold text-[#8a6731]">Each wrong answer costs 2 points.</p>
                 <div className="mt-5 grid gap-2">
                   {Object.entries(question.questionData.options).map(([letter, text]) => (
                     <button key={letter} disabled={submitting} onClick={() => submitAnswer(letter)} className="rounded-md border border-[#d7ad52]/50 px-4 py-3 text-left font-semibold hover:bg-[#d7ad52]/20"><b className="mr-3">{letter}</b>{text}</button>
@@ -337,14 +374,53 @@ export default function RoundPlay() {
 
       {gameType === 'balloon_burst' && balloon && (
         <section className="mx-auto max-w-xl text-center">
-          <div className={`mx-auto cursor-pointer rounded-full shadow-[0_20px_40px_rgba(0,0,0,.35)] transition-all duration-100 ${balloon.color === 'red' ? 'bg-red-500' : balloon.color === 'blue' ? 'bg-blue-500' : 'bg-green-500'} ${bursting ? 'scale-150 opacity-20' : clicks >= 15 ? 'scale-125' : clicks >= 8 ? 'scale-110' : 'scale-100'} w-20 h-24 md:w-24 md:h-28`} onClick={() => setClicks((value) => value + 1)} />
-          <p className="mt-6 text-sm text-[#a7afa3]">Pumps: {clicks} · Round points: {roundPoints}</p>
-          {feedback && <p className="mt-2 text-sm text-[#f2cf79]">{feedback}</p>}
+          <button
+            type="button"
+            disabled={bursting}
+            onClick={() => setClicks((value) => value + 1)}
+            className="mx-auto block"
+          >
+            <img
+              src={`/balloon/${balloon.color}_balloon_${bursting ? 'burst' : 'plane'}.png`}
+              alt={`${balloon.color} balloon`}
+              draggable={false}
+              className="h-48 w-auto select-none transition-transform duration-100 md:h-64"
+              style={bursting ? undefined : { transform: `scale(${Math.min(1 + clicks * 0.03, 1.4)})` }}
+            />
+          </button>
+          <p className="mt-6 text-sm text-[#a7afa3]">Round points: {roundPoints}</p>
+          {(bursting || feedback) && (
+            <p className="mt-2 text-sm text-[#f2cf79]">
+              {bursting ? 'The balloon burst! Press Next to continue.' : feedback}
+            </p>
+          )}
           <button disabled={submitting} onClick={nextBalloon} className="mt-5 rounded-md bg-[#d7ad52] px-8 py-3 font-bold text-[#081311]">Next →</button>
         </section>
       )}
 
-      {effectOn && attackType === 'blackout' && <div className="pointer-events-none fixed inset-0 z-50 bg-black" />}
+      {confirmStop && (
+        <div role="alertdialog" aria-modal="true" className="fixed inset-0 z-40 grid place-items-center bg-black/70 px-5">
+          <div className="w-full max-w-sm rounded-xl border border-[#d7ad52]/30 bg-[#0c1a17] p-6 text-center">
+            <h2 className="text-xl font-semibold">Are you sure?</h2>
+            <p className="mt-3 text-sm leading-6 text-[#a7afa3]">
+              You will keep your points, but this round ends and you cannot pick any more cards.
+            </p>
+            <div className="mt-6 flex justify-center gap-3">
+              <button onClick={() => setConfirmStop(false)} className="rounded-md border border-[#d7ad52]/40 px-5 py-2 text-sm hover:bg-[#d7ad52]/10">Back</button>
+              <button onClick={() => { setConfirmStop(false); finishRound() }} className="rounded-md bg-[#d7ad52] px-5 py-2 text-sm font-bold text-[#081311]">Yes, stop</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {effectOn && attackType === 'blackout' && (
+        <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-black text-center text-[#f2cf79]">
+          <div>
+            <div className="text-xs font-bold tracking-[.2em]">BLACKOUT - SCREEN RETURNS IN</div>
+            <div className="mt-3 text-7xl font-bold tabular-nums">{blackoutSecondsLeft}</div>
+          </div>
+        </div>
+      )}
     </RoundShell>
   )
 }

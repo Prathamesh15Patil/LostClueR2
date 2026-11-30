@@ -9,7 +9,7 @@ export default function DefenceShop() {
   const navigate = useNavigate()
   const [shop, setShop] = useState(null)
   const [round, setRound] = useState(null)
-  const [seconds, setSeconds] = useState(180)
+  const [seconds, setSeconds] = useState(60)
   const [error, setError] = useState('')
   const [buying, setBuying] = useState('')
 

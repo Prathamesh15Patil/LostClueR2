@@ -4,8 +4,8 @@
     "attackType": "multiple_submit",
     "description": "Adds extra submit controls during a question.",
     "configuration": {
-      "buttonCount": 3,
-      "maxSubmissions": 3
+      "buttonCount": 10,
+      "maxSubmissions": 10
     },
     "isActive": true
   },
