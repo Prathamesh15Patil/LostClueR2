@@ -214,18 +214,9 @@ export default function RoundPlay() {
   const timedDuration = startData?.attack?.configuration?.duration || 0
   const effectOn = ['blur','blackout','screen_shake'].includes(attackType) &&
     (startData?.attackSchedule || []).some((start) => elapsed >= start && elapsed < start + timedDuration)
-  // Whole seconds left of the blackout that is on right now.
-  const activeWindowStart = (startData?.attackSchedule || []).find(
-    (start) => elapsed >= start && elapsed < start + timedDuration,
-  )
-  const blackoutSecondsLeft = activeWindowStart === undefined
-    ? 0
-    : Math.ceil(activeWindowStart + timedDuration - elapsed)
-  const attackEffect = effectOn
-    ? attackType === 'blur' ? 'blur-sm'
-      : attackType === 'blackout' ? 'relative after:absolute after:inset-0 after:z-50 after:bg-black'
-      : 'attack-shake'
-    : ''
+  const attackEffect = attackType === 'blur'
+    ? `attack-blur${effectOn ? ' attack-blur--active' : ''}`
+    : attackType === 'screen_shake' && effectOn ? 'animate-pulse' : ''
 
   const multipleSubmit = attackType === 'multiple_submit'
   const buttonCount = startData?.attack?.configuration?.buttonCount ?? (multipleSubmit ? 10 : 1)
@@ -398,28 +389,8 @@ export default function RoundPlay() {
         </section>
       )}
 
-      {confirmStop && (
-        <div role="alertdialog" aria-modal="true" className="fixed inset-0 z-40 grid place-items-center bg-black/70 px-5">
-          <div className="w-full max-w-sm rounded-xl border border-[#d7ad52]/30 bg-[#0c1a17] p-6 text-center">
-            <h2 className="text-xl font-semibold">Are you sure?</h2>
-            <p className="mt-3 text-sm leading-6 text-[#a7afa3]">
-              You will keep your points, but this round ends and you cannot pick any more cards.
-            </p>
-            <div className="mt-6 flex justify-center gap-3">
-              <button onClick={() => setConfirmStop(false)} className="rounded-md border border-[#d7ad52]/40 px-5 py-2 text-sm hover:bg-[#d7ad52]/10">Back</button>
-              <button onClick={() => { setConfirmStop(false); finishRound() }} className="rounded-md bg-[#d7ad52] px-5 py-2 text-sm font-bold text-[#081311]">Yes, stop</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {effectOn && attackType === 'blackout' && (
-        <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-black text-center text-[#f2cf79]">
-          <div>
-            <div className="text-xs font-bold tracking-[.2em]">BLACKOUT - SCREEN RETURNS IN</div>
-            <div className="mt-3 text-7xl font-bold tabular-nums">{blackoutSecondsLeft}</div>
-          </div>
-        </div>
+      {attackType === 'blackout' && (
+        <div className={`attack-blackout${effectOn ? ' attack-blackout--active' : ''}`} />
       )}
     </RoundShell>
   )

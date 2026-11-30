@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { apiRequest } from '../services/api'
 import LoadingState from '../components/shared/LoadingState'
 import ErrorState from '../components/shared/ErrorState'
+import ConfirmationDialog from '../components/shared/ConfirmationDialog'
 import { useNavigate, useParams } from 'react-router'
 
 export default function DefenceShop() {
@@ -12,6 +13,7 @@ export default function DefenceShop() {
   const [seconds, setSeconds] = useState(60)
   const [error, setError] = useState('')
   const [buying, setBuying] = useState('')
+  const [pendingDefence, setPendingDefence] = useState(null)
 
   useEffect(() => {
     Promise.all([
@@ -36,16 +38,22 @@ export default function DefenceShop() {
     return () => window.clearInterval(timer)
   }, [shop, roundId, navigate])
 
-  async function buy(level) {
-    setBuying(level)
+  async function buy() {
+    if (!pendingDefence) return
+    setBuying(pendingDefence.level)
     setError('')
     try {
-      const data = await apiRequest(`/rounds/${roundId}/defence`, { method: 'POST', body: { level } })
+      const data = await apiRequest(`/rounds/${roundId}/defence`, {
+        method: 'POST',
+        body: { level: pendingDefence.level },
+      })
       setShop((current) => ({
         ...current,
         teamPoints: data.teamPoints,
         selectedDefence: data.defence,
       }))
+      setSeconds(60)
+      setPendingDefence(null)
     } catch (e) {
       setError(e.message)
     } finally {
@@ -72,6 +80,9 @@ export default function DefenceShop() {
             <strong className="text-2xl text-[#f2cf79]">{String(Math.floor(seconds / 60)).padStart(2,'0')}:{String(seconds % 60).padStart(2,'0')}</strong>
           </div>
         </div>
+        <p className="mb-5 text-sm text-[#a7afa3]">
+          Purchasing a defence skips ahead in the breathing period and sets the remaining time to 1 minute.
+        </p>
         <section className="mb-5 grid gap-4 rounded-xl border border-red-400/20 bg-red-950/20 p-5 md:grid-cols-[1fr_auto] md:items-center">
           <div>
             <span className="text-xs font-bold text-red-300">INCOMING ATTACK: {round.attack?.attackName}</span>
@@ -84,7 +95,7 @@ export default function DefenceShop() {
             A defence is mandatory because you can afford the cheapest option.
           </p>
         )}
-        {error && <p role="alert" className="mb-4 text-sm text-[#f0a29b]">{error}</p>}
+        {error && !pendingDefence && <p role="alert" className="mb-4 text-sm text-[#f0a29b]">{error}</p>}
         <div className="grid gap-4 md:grid-cols-3">
           {shop.defences.map((defence) => {
             const bought = shop.selectedDefence?.level === defence.level
@@ -96,8 +107,8 @@ export default function DefenceShop() {
                 <p className="mt-3 min-h-12 text-sm leading-6 text-[#a7afa3]">{defence.description}</p>
                 <div className="mt-5 flex items-center justify-between">
                   <strong className="text-[#f2cf79]">{defence.cost} pts</strong>
-                  <button disabled={disabled || Boolean(buying)} onClick={() => buy(defence.level)} className="rounded-md bg-[#d7ad52] px-4 py-2 text-sm font-bold text-[#081311] disabled:cursor-not-allowed disabled:opacity-50">
-                    {bought ? 'Purchased' : buying === defence.level ? 'Buying…' : shop.teamPoints < defence.cost ? 'Insufficient' : 'Buy'}
+                  <button disabled={disabled || Boolean(buying)} onClick={() => setPendingDefence(defence)} className="rounded-md bg-[#d7ad52] px-4 py-2 text-sm font-bold text-[#081311] disabled:cursor-not-allowed disabled:opacity-50">
+                    {bought ? 'Purchased' : shop.teamPoints < defence.cost ? 'Insufficient' : 'Buy'}
                   </button>
                 </div>
               </article>
@@ -105,6 +116,22 @@ export default function DefenceShop() {
           })}
         </div>
       </div>
+      <ConfirmationDialog
+        cancelLabel="Cancel"
+        confirmLabel={buying ? 'Purchasing…' : 'Confirm purchase'}
+        description={pendingDefence
+          ? `Purchase ${pendingDefence.defenceName} for ${pendingDefence.cost} points? Your remaining breathing period will be reduced to 1 minute.`
+          : ''}
+        error={error}
+        onCancel={() => {
+          setPendingDefence(null)
+          setError('')
+        }}
+        onConfirm={buy}
+        open={Boolean(pendingDefence)}
+        pending={Boolean(buying)}
+        title="Confirm defence purchase"
+      />
     </main>
   )
 }

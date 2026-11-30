@@ -11,7 +11,7 @@ function BrandMark({ compact = false }) {
         <path d="M24 5v8m0 22v8M5 24h8m22 0h8M24 12l5 12-5 12-5-12 5-12Z" />
         <path d="m18 18 6 6 6-6" />
       </svg>
-      <span className="brand-mark__word">TECHNICAL TREASURE HUNT</span>
+      <span className="brand-mark__word">LOST CLUE</span>
     </div>
   )
 }

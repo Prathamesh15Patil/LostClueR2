@@ -141,7 +141,7 @@ The timer shown on screen must be derived from the server: `remaining = duration
 ### Team screens
 1. **Login**: team name and access code.
 2. **Dashboard / waiting**: team name, current points, rank, list of rounds with status (locked, ready, in progress, completed), and the next action.
-3. **Defence shop (breathing period)**: 3-minute countdown, points balance, the next attack described, three defence cards (Basic / Advanced / Premium) with cost and effect, a "bought" state and a "not enough points" state, and a note when buying is mandatory.
+3. **Defence shop (breathing period)**: 3-minute countdown, reduced to 1 minute after a defence purchase; points balance, the next attack described, three defence cards (Basic / Advanced / Premium) with cost and effect, a "bought" state and a "not enough points" state, and a note when buying is mandatory.
 4. **Round intro / demo**: round title, description, optional demo, a Play button.
 5. **Credit game**: three face-down cards, current turn, round points and total points, Stop button, reveal animation of all three cards, timer.
 6. **BODMAS game**: expression, numeric input, submit button(s) (possibly several), timer, points, question counter, correct/wrong feedback.

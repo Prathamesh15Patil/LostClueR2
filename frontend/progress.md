@@ -38,7 +38,7 @@ The frontend is a React 19 single-page application built with Vite and Tailwind 
 
 ### Defence and Round Flow
 
-- Added the defence shop with a one-minute breathing-period countdown.
+- Added the defence shop with a three-minute breathing-period countdown, reduced to one minute after purchasing a defence.
 - Added defence purchase states, insufficient-points states and mandatory-purchase messaging.
 - Added the server-driven round start and play flow.
 - Added round intro and optional balloon demo content.
