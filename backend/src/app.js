@@ -4,12 +4,14 @@ import cors from "cors";
 import mongoose from "mongoose";
 
 const app = express();
+app.set("trust proxy", 1);
+
 const allowedOrigins = [
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   ...(process.env.FRONTEND_ORIGINS ?? "")
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean),
 ];
 
