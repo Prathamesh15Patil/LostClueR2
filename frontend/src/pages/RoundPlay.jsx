@@ -206,11 +206,9 @@ export default function RoundPlay() {
   const timedDuration = startData?.attack?.configuration?.duration || 0
   const effectOn = ['blur','blackout','screen_shake'].includes(attackType) &&
     (startData?.attackSchedule || []).some((start) => elapsed >= start && elapsed < start + timedDuration)
-  const attackEffect = effectOn
-    ? attackType === 'blur' ? 'blur-sm'
-      : attackType === 'blackout' ? 'relative after:absolute after:inset-0 after:z-50 after:bg-black'
-      : 'animate-pulse'
-    : ''
+  const attackEffect = attackType === 'blur'
+    ? `attack-blur${effectOn ? ' attack-blur--active' : ''}`
+    : attackType === 'screen_shake' && effectOn ? 'animate-pulse' : ''
 
   const multipleSubmit = attackType === 'multiple_submit'
   const buttonCount = startData?.attack?.configuration?.buttonCount || 1
@@ -344,7 +342,9 @@ export default function RoundPlay() {
         </section>
       )}
 
-      {effectOn && attackType === 'blackout' && <div className="pointer-events-none fixed inset-0 z-50 bg-black" />}
+      {attackType === 'blackout' && (
+        <div className={`attack-blackout${effectOn ? ' attack-blackout--active' : ''}`} />
+      )}
     </RoundShell>
   )
 }

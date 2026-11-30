@@ -124,7 +124,7 @@ The defence shop only needs: name, level, cost, short description, and whether i
 
 1. Login.
 2. Round 1 (credit game). Cards, Stop.
-3. **Breathing period, 3 minutes** (frontend-only timer). Shows points, the next round's attack name and description, and the **defence shop** for that round. The next round starts automatically when the 3 minutes end.
+3. **Breathing period, 3 minutes** (frontend-only timer). Shows points, the next round's attack name and description, and the **defence shop** for that round. Purchasing a defence skips ahead and sets the remaining time to 1 minute. The next round starts automatically when the timer ends.
 4. Start the next round: the intro screen shows the round title, description and a demo (the demo is shown only where one exists; today only the balloon round has demo data). The timer is **not** running yet.
 5. The player presses **Play**. This starts the round timer on the server.
 6. Gameplay until the timer ends (or all questions are done, or the credit game is stopped).
@@ -141,7 +141,7 @@ The timer shown on screen must be derived from the server: `remaining = duration
 ### Team screens
 1. **Login**: team name and access code.
 2. **Dashboard / waiting**: team name, current points, rank, list of rounds with status (locked, ready, in progress, completed), and the next action.
-3. **Defence shop (breathing period)**: 3-minute countdown, points balance, the next attack described, three defence cards (Basic / Advanced / Premium) with cost and effect, a "bought" state and a "not enough points" state, and a note when buying is mandatory.
+3. **Defence shop (breathing period)**: 3-minute countdown, reduced to 1 minute after a defence purchase; points balance, the next attack described, three defence cards (Basic / Advanced / Premium) with cost and effect, a "bought" state and a "not enough points" state, and a note when buying is mandatory.
 4. **Round intro / demo**: round title, description, optional demo, a Play button.
 5. **Credit game**: three face-down cards, current turn, round points and total points, Stop button, reveal animation of all three cards, timer.
 6. **BODMAS game**: expression, numeric input, submit button(s) (possibly several), timer, points, question counter, correct/wrong feedback.
@@ -300,7 +300,7 @@ Errors: 409 "Play has not started", 409 "Round time has expired", 409 "Submitted
 - Show feedback for every answer: correct (points added), wrong (stay on the question).
 - Do not reveal the attack schedule to the player ahead of time. It is for the frontend to trigger effects at the right moment.
 - During the balloon round do not show burst times or any balloon timer.
-- The 3-minute breathing period is a frontend timer between rounds. When it ends the frontend calls `start` for the next round automatically.
+- The breathing period is a frontend timer between rounds, starting at 3 minutes and reduced to 1 minute after a defence purchase. When it ends the frontend calls `start` for the next round automatically.
 - Keep the layout usable on a laptop screen, with large readable text, because teams play under time pressure.
 
 ---
