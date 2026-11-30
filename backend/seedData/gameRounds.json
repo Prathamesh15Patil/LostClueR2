@@ -16,7 +16,10 @@
         "rock": 0,
         "lion": -5
       },
-      "guaranteedCatTurns": 3
+      "guaranteedCatTurns": 3,
+      "demoQuestion": {
+        "explanation": "Three cards are face down. Pick one to see its value, then all three are revealed. Keep picking, or press Stop to keep your points. The first few turns are always cats."
+      }
     },
     "attackEnabled": false
   },
@@ -57,7 +60,12 @@
     "gameConfig": {
       "gameType": "bodmas",
       "title": "BODMAS",
-      "description": "Evaluate each expression using the order of operations and enter its value."
+      "description": "Evaluate each expression using the order of operations and enter its value.",
+      "demoQuestion": {
+        "expression": "6 + 3 * 2",
+        "answer": "12",
+        "explanation": "Multiplication comes before addition: 3 * 2 = 6, then 6 + 6 = 12."
+      }
     },
     "attackEnabled": true,
     "attack": "Multiple Submit"
@@ -94,12 +102,23 @@
       "ML-22",
       "ML-23",
       "ML-24",
-      "ML-25"
+      "ML-25",
+      "ML-26",
+      "ML-27",
+      "ML-28",
+      "ML-29",
+      "ML-30"
     ],
     "gameConfig": {
       "gameType": "missing_letters",
       "title": "Missing Letters",
-      "description": "Enter the missing letter that completes each pattern."
+      "description": "Work out the missing letter in each pattern, then type the complete word.",
+      "demoQuestion": {
+        "pattern": "GUIT_R",
+        "hint": "A stringed instrument you strum.",
+        "answer": "GUITAR",
+        "explanation": "The missing letter is A, so you type the whole word: GUITAR."
+      }
     },
     "attackEnabled": true,
     "attack": "Time Penalty"
@@ -127,7 +146,13 @@
       "gameType": "turtle_family",
       "title": "Turtle Family - The Case of the Missing Treasure",
       "description": "Tara and Toby found an old box in their grandfather's storeroom with a diary, a half-finished map and a mysterious sequence of numbers. Solve his 10 challenges in order to open the treasure vault. The final question uses answers from earlier ones.",
-      "fixedOrder": true
+      "fixedOrder": true,
+      "demoQuestion": {
+        "prompt": "A turtle walks 3 km north and then 3 km south. How far is it from where it started?",
+        "options": { "A": "0 km", "B": "3 km", "C": "6 km", "D": "9 km" },
+        "answer": "A",
+        "explanation": "The two walks cancel out, so the turtle is back at the start. Remember: every wrong answer costs 2 points."
+      }
     },
     "attackEnabled": true,
     "attack": "Blur"
@@ -154,7 +179,17 @@
     "gameConfig": {
       "gameType": "sudoku",
       "title": "Sudoku",
-      "description": "Fill each empty cell of the 4x4 grid with a number from 1 to 4 so no row or column repeats a number."
+      "description": "Fill each empty cell of the 4x4 grid with a number from 1 to 4 so no row or column repeats a number.",
+      "demoQuestion": {
+        "grid": [
+          [1, 2, 3, 4],
+          [3, 4, 1, 2],
+          [2, 3, 4, 1],
+          [4, 1, 2, 0]
+        ],
+        "answer": "3",
+        "explanation": "The last row already has 4, 1 and 2, so the empty cell must be 3. The real grids have several empty cells."
+      }
     },
     "attackEnabled": true,
     "attack": "Blackout"
@@ -164,7 +199,7 @@
     "roundName": "Balloon Burst Round",
     "roundType": "assessment",
     "roundDescription": "Pump balloons for points before they burst.",
-    "duration": 300,
+    "duration": 120,
     "status": "active",
     "questions": [],
     "gameConfig": {
@@ -177,17 +212,17 @@
           "blue",
           "green"
         ],
-        "explanation": "Click each balloon to see how long it lasts before it bursts. Remember these times for the round."
+        "explanation": "Pick a balloon and keep clicking it until it bursts. Remember the click that bursts each colour. In the round, click within that limit and press Next to keep your points."
       },
       "balloonTypes": {
         "red": {
-          "burstSeconds": 4
+          "burstClicks": 8
         },
         "blue": {
-          "burstSeconds": 6
+          "burstClicks": 13
         },
         "green": {
-          "burstSeconds": 8
+          "burstClicks": 10
         }
       },
       "maxClicksPerSecond": 8

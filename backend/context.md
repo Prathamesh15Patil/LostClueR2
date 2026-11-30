@@ -37,10 +37,10 @@ Round IDs are MongoDB ids. The frontend gets them from `GET /rounds` (see sectio
 |---|---|---|---|---|---|
 | 1 | Credit Earning Round | Cat, Rock and Lion card game | 5 min | none | n/a |
 | 2 | BODMAS Round | Maths expressions | 5 min | Multiple Submit | 25 in pool, shuffled per team, 5 easy first |
-| 3 | Missing Letters Round | Fill one missing letter | 5 min | Time Penalty | 25 in pool, shuffled per team, 5 easy first |
+| 3 | Missing Letters Round | Type the complete word | 5 min | Time Penalty | 25 in pool, shuffled per team, 5 easy first |
 | 4 | Turtle Family Round | Story with multiple-choice questions | 15 min | Blur | 10, fixed order |
 | 5 | Sudoku Round | 4x4 Sudoku | 5 min | Blackout | 10 in pool, shuffled per team |
-| 6 | Balloon Burst Round | Pump balloons for points | 5 min | Screen Shake | none (balloons dealt by server) |
+| 6 | Balloon Burst Round | Pump balloons for points | 2 min | Screen Shake | none (balloons dealt by server) |
 
 Every round has a `duration` in seconds. A round ends when the timer reaches zero. The question pool is larger than any team can finish, so teams are never expected to answer everything.
 
@@ -60,7 +60,7 @@ Every round has a `duration` in seconds. A round ends when the timer reaches zer
 
 ### Round 3 - Missing Letters
 - One word at a time with one missing letter, e.g. `TURT_E`, plus a short hint ("A reptile that carries its shell on its back.").
-- The answer is a single letter (case does not matter).
+- The answer is the complete word, e.g. `TURTLE` (case does not matter). Points: 5 for easy, 10 for mid.
 - Correct: points, next word. Wrong: stays on the word.
 
 ### Round 4 - Turtle Family (story round)
@@ -76,10 +76,10 @@ Every round has a `duration` in seconds. A round ends when the timer reaches zer
 
 ### Round 6 - Balloon Burst
 - The server deals one balloon at a time: red, blue or green.
-- Each click on the balloon pumps it and is worth 1 point. Each colour bursts after a fixed time since it appeared: red 4 s, blue 6 s, green 8 s. Max human click rate is capped at 8 clicks per second.
-- If the balloon bursts, the points for that balloon are lost (0 banked).
+- Each click on the balloon pumps it and is worth 1 point. Each colour bursts on a fixed **burst click**: red on the 8th click, green on the 10th, blue on the 13th. A balloon never bursts by itself or by time. Clicks the server thinks are too fast for a person (over 8 per second) are trimmed.
+- If the balloon reaches its burst click, it bursts and the points for that balloon are lost (0 banked). Clicking fewer times than the burst click banks one point per click.
 - The **Next** button banks the clicks and brings the next balloon.
-- The burst times are taught in the demo (click each balloon to see how long it lasts) and the player must remember them. Do not show burst times or a countdown during the real round.
+- The burst clicks are taught in the demo: the player picks one balloon at a time, clicks it until it bursts (burst image shown) and can try again. The click count is never shown, so the player counts and remembers it. Do not show a click counter or a timer on the balloon during the real round.
 
 ---
 
@@ -124,8 +124,8 @@ The defence shop only needs: name, level, cost, short description, and whether i
 
 1. Login.
 2. Round 1 (credit game). Cards, Stop.
-3. **Breathing period, 3 minutes** (frontend-only timer). Shows points, the next round's attack name and description, and the **defence shop** for that round. Purchasing a defence skips ahead and sets the remaining time to 1 minute. The next round starts automatically when the timer ends.
-4. Start the next round: the intro screen shows the round title, description and a demo (the demo is shown only where one exists; today only the balloon round has demo data). The timer is **not** running yet.
+3. **Breathing period, 3 minutes** (frontend-only timer). Shows points, the next round's attack name and description, and the **defence shop** for that round. The next round starts automatically when the 3 minutes end.
+4. Start the next round: the intro screen shows the round title, description and a demo (every round has a demo in `gameConfig.demoQuestion`: a worked, unscored example with its answer and a short explanation; the balloon demo lets the player click each balloon until it bursts, to learn its burst click). The timer is **not** running yet.
 5. The player presses **Play**. This starts the round timer on the server.
 6. Gameplay until the timer ends (or all questions are done, or the credit game is stopped).
 7. Round summary: points earned this round, total points, rank.
@@ -145,10 +145,10 @@ The timer shown on screen must be derived from the server: `remaining = duration
 4. **Round intro / demo**: round title, description, optional demo, a Play button.
 5. **Credit game**: three face-down cards, current turn, round points and total points, Stop button, reveal animation of all three cards, timer.
 6. **BODMAS game**: expression, numeric input, submit button(s) (possibly several), timer, points, question counter, correct/wrong feedback.
-7. **Missing Letters game**: pattern with the blank highlighted, hint, one-letter input, penalty-question warning banner, timer, penalty seconds feedback.
+7. **Missing Letters game**: pattern with the blank highlighted, hint, full-word input, penalty-question warning banner, timer, penalty seconds feedback.
 8. **Turtle story game**: chapter heading and title, story text, prompt, four options, progress through chapters, a way to see earlier questions.
 9. **Sudoku game**: 4x4 grid with fixed (locked) and editable cells, number input, Submit, timer.
-10. **Balloon game**: one big balloon that grows on each click, click counter, Next button, current points, timer, screen shake effect. The demo shows three balloons.
+10. **Balloon game**: one big balloon image (normal and burst versions per colour) that grows slightly on each click, Next button, current points, timer, screen shake effect. No click counter. The demo shows one balloon at a time.
 11. **Round result**: points earned, total, rank, button to continue.
 12. **Leaderboard**: ranked table of team name and points, highlighting the logged-in team. Ties share a rank.
 13. **Attack overlays** (reusable): blur, blackout and shake wrappers around the game area, plus the penalty warning banner.
@@ -238,7 +238,7 @@ If the page is refreshed, call `start` then `play` again to restore the current 
 
 **POST `/rounds/:roundId/answer`** (all assessment rounds except balloon)
 
-Body: `{ "questionCode": "BOD-07", "answer": ... }`. `answer` is a number for BODMAS, a single-letter string for Missing Letters, a letter `"A"` to `"D"` for Turtle, and a 4x4 array of numbers for Sudoku. `questionCode` must be the current question.
+Body: `{ "questionCode": "BOD-07", "answer": ... }`. `answer` is a number for BODMAS, the complete word as a string for Missing Letters, a letter `"A"` to `"D"` for Turtle, and a 4x4 array of numbers for Sudoku. `questionCode` must be the current question.
 
 Correct answer:
 ```json
@@ -247,7 +247,7 @@ Correct answer:
 ```
 `nextQuestion` is absent when `roundCompleted` is true.
 
-Wrong answer: `{ "correct": false }`. On a Missing Letters penalty question it also includes `penaltyApplied` (seconds taken off, once per question) and `totalPenaltySeconds`.
+Wrong answer: `{ "correct": false }`. In the Turtle round every wrong answer costs 2 points (never below zero) and the response is `{ "correct": false, "pointsDeducted": 2, "teamPoints": 38 }`. On a Missing Letters penalty question it also includes `penaltyApplied` (seconds taken off, once per question) and `totalPenaltySeconds`.
 
 Errors: 409 "Play has not started", 409 "Round time has expired", 409 "Submitted question is not the current question".
 
@@ -265,7 +265,7 @@ Errors: 409 "Play has not started", 409 "Round time has expired", 409 "Submitted
 { "burst": false, "pointsBanked": 5, "teamPoints": 90, "roundPointsEarned": 25,
   "balloon": { "turn": 1, "color": "green" } }
 ```
-`burst: true` means the balloon was on screen past its burst time and 0 points were banked. The frontend should also burst the balloon locally at the colour's burst time and let the player press Next (sending `clicks` it counted).
+`burst: true` means `clicks` reached the colour's burst click and 0 points were banked. The frontend shows the burst image locally on that click, stops counting clicks, and lets the player press Next (sending the clicks it counted). The burst clicks are in `gameConfig.balloonTypes`, e.g. `{ red: { burstClicks: 5 }, ... }`.
 
 **POST `/rounds/:roundId/complete`** (body `{}`). Ends the round. Credit round: allowed any time (this is the Stop button). Assessment rounds: only allowed once the time has run out (otherwise 409). Returns `{ progress }`. Completing twice is safe.
 
@@ -299,8 +299,8 @@ Errors: 409 "Play has not started", 409 "Round time has expired", 409 "Submitted
 - The timer is server-based. Show a countdown from `startedAt` and `duration`, subtract `penaltySeconds`, and re-sync after each response. A round the server says has expired must end the game screen.
 - Show feedback for every answer: correct (points added), wrong (stay on the question).
 - Do not reveal the attack schedule to the player ahead of time. It is for the frontend to trigger effects at the right moment.
-- During the balloon round do not show burst times or any balloon timer.
-- The breathing period is a frontend timer between rounds, starting at 3 minutes and reduced to 1 minute after a defence purchase. When it ends the frontend calls `start` for the next round automatically.
+- During the balloon round do not show a click counter or burst clicks.
+- The 3-minute breathing period is a frontend timer between rounds. When it ends the frontend calls `start` for the next round automatically.
 - Keep the layout usable on a laptop screen, with large readable text, because teams play under time pressure.
 
 ---

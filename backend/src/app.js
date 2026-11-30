@@ -1,20 +1,34 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import mongoose from "mongoose";
 
 const app = express();
+app.set("trust proxy", 1);
+
 const allowedOrigins = [
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   ...(process.env.FRONTEND_ORIGINS ?? "")
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean),
 ];
 
 app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
+
+// Health check for Render and uptime monitors. No auth, reads state only.
+app.get("/health", (_req, res) => {
+  const dbConnected = mongoose.connection.readyState === 1;
+  res.status(dbConnected ? 200 : 503).json({
+    status: dbConnected ? "ok" : "unavailable",
+    dbConnected,
+    uptime: process.uptime(),
+    timestamp: Date.now(),
+  });
+});
 
 import teamRoutes from "./routes/team.route.js";
 app.use("/api/teams", teamRoutes);

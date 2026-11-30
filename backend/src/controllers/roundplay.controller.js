@@ -50,6 +50,9 @@ const isPenaltyQuestionAt = (attack, index) =>
 
 const TIMED_ATTACKS = ["blackout", "blur", "screen_shake"];
 
+// Points lost for each wrong answer in a multiple-choice (Turtle) round.
+const WRONG_ANSWER_PENALTY_POINTS = 2;
+
 // Applies a defence's effect keys to an attack's configuration. Keys the
 // defence does not set leave the attack unchanged.
 const applyDefence = (config, defence = {}) => {
@@ -59,6 +62,9 @@ const applyDefence = (config, defence = {}) => {
   }
   if (typeof defence.decoyDelaySeconds === "number") {
     result.decoyDelaySeconds = defence.decoyDelaySeconds;
+  }
+  if (typeof defence.highlightCorrectButton === "boolean") {
+    result.highlightCorrectButton = defence.highlightCorrectButton;
   }
   if (typeof defence.firstDelayBonus === "number") {
     result.delay = (result.delay ?? 0) + defence.firstDelayBonus;
@@ -85,6 +91,9 @@ const toClientConfiguration = (attackType, config) => {
       buttonCount: config.buttonCount,
       ...(config.decoyDelaySeconds && {
         decoyDelaySeconds: config.decoyDelaySeconds,
+      }),
+      ...(config.highlightCorrectButton === true && {
+        highlightCorrectButton: true,
       }),
     };
   }
@@ -214,11 +223,24 @@ const startRound = asyncHandler(async (req, res) => {
 
   // The team's purchased defence changes the attack it will face.
   const selectedDefence = progress.selectedDefence
-    ? await Defence.findById(progress.selectedDefence).select("configuration")
+    ? await Defence.findById(progress.selectedDefence).select("configuration level")
     : null;
+  const baseAttackConfiguration = { ...(round.attack?.configuration ?? {}) };
+  let defenceConfiguration = { ...(selectedDefence?.configuration ?? {}) };
+  if (round.attack?.attackType === "multiple_submit") {
+    baseAttackConfiguration.buttonCount = 10;
+    if (selectedDefence?.level === "basic") {
+      defenceConfiguration.buttonCount = 5;
+    } else if (selectedDefence?.level === "advanced") {
+      delete defenceConfiguration.buttonCount;
+      defenceConfiguration.highlightCorrectButton = true;
+    } else if (selectedDefence?.level === "premium") {
+      defenceConfiguration.buttonCount = 1;
+    }
+  }
   const effectiveConfiguration = applyDefence(
-    round.attack?.configuration,
-    selectedDefence?.configuration,
+    baseAttackConfiguration,
+    defenceConfiguration,
   );
 
   if (round.roundType === "credit_earning" && !progress.gameState) {
@@ -465,6 +487,36 @@ const submitAnswer = asyncHandler(async (req, res) => {
 
       if (!isCorrectAnswer) {
         result = { correct: false };
+
+        // Multiple-choice rounds cost points for every wrong pick, so the
+        // options cannot simply be tried one after another. Never below zero.
+        if (question.questionType === "turtle_family") {
+          const team = await Team.findById(teamId)
+            .select("points")
+            .session(session);
+          if (!team) {
+            throw new ApiError(404, "Team not found");
+          }
+          const pointsDeducted = Math.min(WRONG_ANSWER_PENALTY_POINTS, team.points);
+          let teamPoints = team.points;
+          if (pointsDeducted > 0) {
+            const updatedTeam = await Team.findByIdAndUpdate(
+              teamId,
+              { $inc: { points: -pointsDeducted } },
+              { new: true, session },
+            );
+            teamPoints = updatedTeam.points;
+            const roundDeduction = Math.min(pointsDeducted, progress.pointsEarned);
+            if (roundDeduction > 0) {
+              await RoundProgress.updateOne(
+                { _id: progress._id },
+                { $inc: { pointsEarned: -roundDeduction } },
+                { session },
+              );
+            }
+          }
+          result = { correct: false, pointsDeducted, teamPoints };
+        }
 
         // The first wrong answer on a penalty question costs time, once.
         if (
@@ -973,13 +1025,10 @@ const pickCard = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, result, "Card picked successfully"));
 });
 
-// A balloon still on screen this much longer than its burst time is treated
-// as burst, which covers network delay.
-const BURST_GRACE_SECONDS = 0.5;
-
 // Balloon round. The first call deals the first balloon. Every later call is
 // the Next button: it banks the clicks for the current balloon (0 if it
-// burst) and deals the next one.
+// burst) and deals the next one. A balloon bursts on its colour's burst click,
+// so any click count at or above that is a burst.
 const nextBalloon = asyncHandler(async (req, res) => {
   const { roundId } = req.params;
   const teamId = req.team?._id;
@@ -1067,13 +1116,13 @@ const nextBalloon = asyncHandler(async (req, res) => {
         );
       }
 
+      const burstClicks = balloonTypes[state.color]?.burstClicks;
+      if (!Number.isInteger(burstClicks) || burstClicks < 1) {
+        throw new ApiError(500, "Balloon burst click is not configured");
+      }
       const elapsedSeconds =
         (Date.now() - new Date(state.spawnedAt).getTime()) / 1000;
-      const burstSeconds = balloonTypes[state.color]?.burstSeconds;
-      if (!Number.isFinite(burstSeconds)) {
-        throw new ApiError(500, "Balloon burst time is not configured");
-      }
-      const burst = elapsedSeconds >= burstSeconds + BURST_GRACE_SECONDS;
+      const burst = clicks >= burstClicks;
       // A claimed click count above what a person can click in that time is
       // trimmed, so a modified frontend cannot invent points.
       const pointsBanked = burst

@@ -78,7 +78,9 @@ function Dashboard() {
 
   function openRound(round) {
     if (round.progressStatus === 'locked') return
-    if (round.roundNumber === 1) {
+    if (round.progressStatus === 'in_progress') {
+      navigate(`/round/${round._id}/play`)
+    } else if (round.roundNumber === 1) {
       navigate(`/round/${round._id}/intro`)
     } else {
       navigate(`/defence/${round._id}`)

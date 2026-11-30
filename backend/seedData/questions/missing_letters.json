@@ -4,12 +4,11 @@
     "questionType": "missing_letters",
     "difficulty": "easy",
     "questionData": {
-      "pattern": "C_T",
-      "missingIndex": 1,
-      "hint": "A small furry pet that purrs."
+      "pattern": "P_O_O_Y_T_E_I_",
+      "hint": "I use sunlight, water and carbon dioxide to produce food, releasing oxygen as a by-product."
     },
-    "answerKey": "A",
-    "points": 10,
+    "answerKey": "PHOTOSYNTHESIS",
+    "points": 5,
     "isActive": true
   },
   {
@@ -17,12 +16,11 @@
     "questionType": "missing_letters",
     "difficulty": "easy",
     "questionData": {
-      "pattern": "D_G",
-      "missingIndex": 1,
-      "hint": "A loyal pet that barks."
+      "pattern": "M_T_M_R_H_S_S",
+      "hint": "A transformation in which a living organism changes its body form dramatically during its life cycle."
     },
-    "answerKey": "O",
-    "points": 10,
+    "answerKey": "METAMORPHOSIS",
+    "points": 5,
     "isActive": true
   },
   {
@@ -30,12 +28,11 @@
     "questionType": "missing_letters",
     "difficulty": "easy",
     "questionData": {
-      "pattern": "S_N",
-      "missingIndex": 1,
-      "hint": "The star our planet orbits."
+      "pattern": "P_N_U_U_",
+      "hint": "I swing but never walk. My regular motion has helped humans measure time."
     },
-    "answerKey": "U",
-    "points": 10,
+    "answerKey": "PENDULUM",
+    "points": 5,
     "isActive": true
   },
   {
@@ -43,12 +40,11 @@
     "questionType": "missing_letters",
     "difficulty": "easy",
     "questionData": {
-      "pattern": "FI_H",
-      "missingIndex": 2,
-      "hint": "It swims and breathes through gills."
+      "pattern": "A_G_R_T_M",
+      "hint": "I give a computer a finite sequence of steps to solve a problem."
     },
-    "answerKey": "S",
-    "points": 10,
+    "answerKey": "ALGORITHM",
+    "points": 5,
     "isActive": true
   },
   {
@@ -56,12 +52,11 @@
     "questionType": "missing_letters",
     "difficulty": "easy",
     "questionData": {
-      "pattern": "TR_E",
-      "missingIndex": 2,
-      "hint": "It has a trunk, branches and leaves."
+      "pattern": "A_T_O_O_Y",
+      "hint": "The scientific study of stars, planets, galaxies and everything beyond Earth's atmosphere."
     },
-    "answerKey": "E",
-    "points": 10,
+    "answerKey": "ASTRONOMY",
+    "points": 5,
     "isActive": true
   },
   {
@@ -69,12 +64,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "ELEP_ANT",
-      "missingIndex": 4,
-      "hint": "The largest land animal, with a trunk."
+      "pattern": "I_E_P_T_NT",
+      "hint": "A property of an operation that ensures repeating it produces the same result as performing it once."
     },
-    "answerKey": "H",
-    "points": 15,
+    "answerKey": "IDEMPOTENT",
+    "points": 5,
     "isActive": true
   },
   {
@@ -82,12 +76,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "TURT_E",
-      "missingIndex": 4,
-      "hint": "A reptile that carries its shell on its back."
+      "pattern": "E_T_O_Y",
+      "hint": "In thermodynamics, I describe the degree of disorder or energy dispersal in a system."
     },
-    "answerKey": "L",
-    "points": 15,
+    "answerKey": "ENTROPY",
+    "points": 5,
     "isActive": true
   },
   {
@@ -95,12 +88,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "BALL_ON",
-      "missingIndex": 4,
-      "hint": "Floats when filled with air and pops easily."
+      "pattern": "E_O_U_I_N",
+      "hint": "The gradual change in inherited characteristics of populations over generations."
     },
-    "answerKey": "O",
-    "points": 15,
+    "answerKey": "EVOLUTION",
+    "points": 5,
     "isActive": true
   },
   {
@@ -108,12 +100,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "TREAS_RE",
-      "missingIndex": 5,
-      "hint": "What pirates bury and maps lead to."
+      "pattern": "P_R_D_X",
+      "hint": "I appear to contradict myself, yet I can reveal a deeper truth."
     },
-    "answerKey": "U",
-    "points": 15,
+    "answerKey": "PARADOX",
+    "points": 5,
     "isActive": true
   },
   {
@@ -121,12 +112,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "COM_ASS",
-      "missingIndex": 3,
-      "hint": "Its needle points north."
+      "pattern": "G_L_X_",
+      "hint": "A vast collection of stars, gas and dust held together by gravity. Our solar system belongs to one."
     },
-    "answerKey": "P",
-    "points": 15,
+    "answerKey": "GALAXY",
+    "points": 5,
     "isActive": true
   },
   {
@@ -134,12 +124,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "PYR_MID",
-      "missingIndex": 3,
-      "hint": "An ancient Egyptian tomb with triangular sides."
+      "pattern": "R_C_R_I_N",
+      "hint": "I solve a problem by asking a smaller version of myself to solve it."
     },
-    "answerKey": "A",
-    "points": 15,
+    "answerKey": "RECURSION",
+    "points": 5,
     "isActive": true
   },
   {
@@ -147,12 +136,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "LANT_RN",
-      "missingIndex": 4,
-      "hint": "A portable light you carry by its handle."
+      "pattern": "P_L_M_RP_I_M",
+      "hint": "An OOP concept that allows one interface to represent different underlying forms."
     },
-    "answerKey": "E",
-    "points": 15,
+    "answerKey": "POLYMORPHISM",
+    "points": 5,
     "isActive": true
   },
   {
@@ -160,12 +148,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "JUN_LE",
-      "missingIndex": 3,
-      "hint": "A thick, hot, tropical forest."
+      "pattern": "E_C_P_U_A_I_N",
+      "hint": "An OOP principle that bundles data and methods while restricting direct access to internal details."
     },
-    "answerKey": "G",
-    "points": 15,
+    "answerKey": "ENCAPSULATION",
+    "points": 5,
     "isActive": true
   },
   {
@@ -173,12 +160,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "MYST_RY",
-      "missingIndex": 4,
-      "hint": "Something unexplained that needs solving."
+      "pattern": "I_H_R_T_N_E",
+      "hint": "In OOP, this allows one class to acquire properties and methods from another."
     },
-    "answerKey": "E",
-    "points": 15,
+    "answerKey": "INHERITANCE",
+    "points": 5,
     "isActive": true
   },
   {
@@ -186,12 +172,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "CAS_LE",
-      "missingIndex": 3,
-      "hint": "A fortified home of kings and queens."
+      "pattern": "C_N_U_R_N_Y",
+      "hint": "The ability of multiple tasks to make progress during overlapping periods of execution."
     },
-    "answerKey": "T",
-    "points": 15,
+    "answerKey": "CONCURRENCY",
+    "points": 5,
     "isActive": true
   },
   {
@@ -199,12 +184,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "DOLP_IN",
-      "missingIndex": 4,
-      "hint": "An intelligent sea mammal that clicks and whistles."
+      "pattern": "C_Y_T_G_A_H_",
+      "hint": "The science of protecting information by converting it into coded form."
     },
-    "answerKey": "H",
-    "points": 15,
+    "answerKey": "CRYPTOGRAPHY",
+    "points": 5,
     "isActive": true
   },
   {
@@ -212,12 +196,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "VOL_ANO",
-      "missingIndex": 3,
-      "hint": "A mountain that erupts lava."
+      "pattern": "Q_A_A_T_N_",
+      "hint": "A period of isolation used to prevent the spread of infectious diseases."
     },
-    "answerKey": "C",
-    "points": 15,
+    "answerKey": "QUARANTINE",
+    "points": 5,
     "isActive": true
   },
   {
@@ -225,12 +208,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "BRI_GE",
-      "missingIndex": 3,
-      "hint": "It lets you cross a river."
+      "pattern": "P_E_O_E_O_",
+      "hint": "An observable event or occurrence, especially one that attracts scientific attention."
     },
-    "answerKey": "D",
-    "points": 15,
+    "answerKey": "PHENOMENON",
+    "points": 5,
     "isActive": true
   },
   {
@@ -238,12 +220,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "KEYBO_RD",
-      "missingIndex": 5,
-      "hint": "You type on it."
+      "pattern": "B_O_U_I_E_C_N_E",
+      "hint": "The ability of certain living organisms to produce and emit their own light."
     },
-    "answerKey": "A",
-    "points": 15,
+    "answerKey": "BIOLUMINESCENCE",
+    "points": 5,
     "isActive": true
   },
   {
@@ -251,12 +232,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "PLAN_T",
-      "missingIndex": 4,
-      "hint": "Earth is one of these."
+      "pattern": "T_L_S_O_E",
+      "hint": "I collect and focus electromagnetic radiation to help you observe distant celestial objects."
     },
-    "answerKey": "E",
-    "points": 15,
+    "answerKey": "TELESCOPE",
+    "points": 5,
     "isActive": true
   },
   {
@@ -264,12 +244,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "RAIN_OW",
-      "missingIndex": 4,
-      "hint": "Seven colours in the sky after rain."
+      "pattern": "D_T_R_I_I_T_C",
+      "hint": "A system with this property produces the same output for the same input under identical conditions."
     },
-    "answerKey": "B",
-    "points": 15,
+    "answerKey": "DETERMINISTIC",
+    "points": 5,
     "isActive": true
   },
   {
@@ -277,12 +256,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "CRYST_L",
-      "missingIndex": 5,
-      "hint": "A clear, sparkling mineral."
+      "pattern": "T_E_M_D_N_M_C_",
+      "hint": "The branch of physics that studies heat, work, temperature and energy transformations."
     },
-    "answerKey": "A",
-    "points": 15,
+    "answerKey": "THERMODYNAMICS",
+    "points": 5,
     "isActive": true
   },
   {
@@ -290,12 +268,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "HORI_ON",
-      "missingIndex": 4,
-      "hint": "The line where the sky meets the earth."
+      "pattern": "E_E_T_O_A_N_T_S_",
+      "hint": "The unified phenomenon involving electric and magnetic fields, described by Maxwell's equations."
     },
-    "answerKey": "Z",
-    "points": 15,
+    "answerKey": "ELECTROMAGNETISM",
+    "points": 5,
     "isActive": true
   },
   {
@@ -303,12 +280,11 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "SCIE_CE",
-      "missingIndex": 4,
-      "hint": "The study of nature through experiments."
+      "pattern": "A_C_A_O_O_Y",
+      "hint": "The study of human history through the excavation and analysis of material remains."
     },
-    "answerKey": "N",
-    "points": 15,
+    "answerKey": "ARCHAEOLOGY",
+    "points": 5,
     "isActive": true
   },
   {
@@ -316,12 +292,71 @@
     "questionType": "missing_letters",
     "difficulty": "mid",
     "questionData": {
-      "pattern": "ANCH_R",
-      "missingIndex": 4,
-      "hint": "It holds a ship in place."
+      "pattern": "M_T_O_O_O_Y",
+      "hint": "The scientific study of the atmosphere, weather and forecasting."
     },
-    "answerKey": "O",
-    "points": 15,
+    "answerKey": "METEOROLOGY",
+    "points": 5,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-26",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "S_H_O_I_G_R",
+      "hint": "A famous physicist's thought experiment involves a cat that is simultaneously alive and dead until observed."
+    },
+    "answerKey": "SCHRODINGER",
+    "points": 5,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-27",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "S_N_H_O_I_A_I_N",
+      "hint": "The coordination of events so that multiple processes or systems operate in a timed relationship."
+    },
+    "answerKey": "SYNCHRONIZATION",
+    "points": 5,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-28",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "N_U_O_L_S_I_I_Y",
+      "hint": "The brain's ability to reorganize its neural connections in response to learning or experience."
+    },
+    "answerKey": "NEUROPLASTICITY",
+    "points": 5,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-29",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "P_A_M_C_K_N_T_C_",
+      "hint": "The study of how a drug moves through the body, including absorption, distribution, metabolism and excretion."
+    },
+    "answerKey": "PHARMACOKINETICS",
+    "points": 5,
+    "isActive": true
+  },
+  {
+    "questionCode": "ML-30",
+    "questionType": "missing_letters",
+    "difficulty": "mid",
+    "questionData": {
+      "pattern": "I_T_R_E_O_E_RY",
+      "hint": "A measurement technique that uses the interference of waves to make extremely precise measurements."
+    },
+    "answerKey": "INTERFEROMETRY",
+    "points": 5,
     "isActive": true
   }
 ]
