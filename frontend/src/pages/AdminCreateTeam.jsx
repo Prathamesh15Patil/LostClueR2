@@ -35,7 +35,7 @@ export default function AdminCreateTeam() {
   return (
     <main className="min-h-screen bg-[#081311] text-[#f3edda]">
       <aside className="fixed bottom-0 left-0 top-0 hidden w-56 border-r border-[#d7ad52]/15 bg-[#0c1a17] p-5 md:block">
-        <h2 className="text-sm font-bold text-[#d7ad52]">Treasure Hunt Admin</h2>
+        <h2 className="text-sm font-bold text-[rgb(215,173,82)]">Treasure Hunt Admin🐐🐐🐐</h2>
         <nav className="mt-8 grid gap-2 text-sm">
           <a href="/admin/teams" className="rounded-md bg-[#d7ad52]/15 px-4 py-3">Teams</a>
           <a href="/admin/leaderboard" className="rounded-md px-4 py-3 text-[#a7afa3] hover:bg-[#d7ad52]/10">Leaderboard</a>
