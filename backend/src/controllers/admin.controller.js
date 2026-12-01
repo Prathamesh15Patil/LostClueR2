@@ -275,6 +275,10 @@ const emailTeamCredentials = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Team not found.");
   }
 
+  if (!team.accessCode) {
+    throw new ApiError(500, "This team has no access code on record.");
+  }
+
   await sendAccessCodeEmail({
     to: team.leaderEmail,
     leaderName: team.leaderName,
