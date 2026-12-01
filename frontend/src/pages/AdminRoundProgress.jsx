@@ -51,7 +51,7 @@ export default function AdminRoundProgress() {
           <span className="text-xs font-bold tracking-[.16em] text-[#d7ad52]">TEAM ACTIVITY</span>
           <h1 className="mb-6 mt-2 text-3xl font-semibold">Round Progress</h1>
           <div className="overflow-x-auto rounded-xl border border-[#d7ad52]/20 bg-[#0c1a17]">
-            <table className="w-full min-w-[900px] text-left">
+            <table className="w-full min-w-225 text-left">
               <thead>
                 <tr className="border-b border-[#d7ad52]/15 text-xs uppercase tracking-wider text-[#a7afa3]">
                   <th className="p-4">Team</th>

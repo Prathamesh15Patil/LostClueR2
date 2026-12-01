@@ -181,7 +181,7 @@ export default function TeamGuard() {
         <div
           aria-labelledby="fullscreen-title"
           aria-modal="true"
-          className="fixed inset-0 z-[100] grid place-items-center bg-[#081311]/95 p-5 text-[#f3edda]"
+          className="fixed inset-0 z-100 grid place-items-center bg-[#081311]/95 p-5 text-[#f3edda]"
           role="dialog"
         >
           <section className="w-full max-w-lg rounded-xl border border-[#d7ad52]/30 bg-[#0c1a17] p-7 text-center shadow-2xl">
