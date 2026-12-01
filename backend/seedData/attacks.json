@@ -16,7 +16,7 @@
     "configuration": {
       "delay": 5,
       "duration": 10,
-      "occurrences": 5
+      "occurrences": 10
     },
     "isActive": true
   },
@@ -27,7 +27,7 @@
     "configuration": {
       "delay": 3,
       "duration": 8,
-      "occurrences": 5
+      "occurrences": 15
     },
     "isActive": true
   },
@@ -38,7 +38,7 @@
     "configuration": {
       "delay": 10,
       "duration": 3,
-      "occurrences": 5
+      "occurrences": 10
     },
     "isActive": true
   },
