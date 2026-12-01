@@ -577,7 +577,7 @@ export default function RoundPlay() {
               <h2 className="mb-7 text-2xl font-semibold">Pick a card</h2>
               <div className="grid grid-cols-3 gap-3 md:gap-6">
                 {[0,1,2].map((index) => (
-                  <button key={index} disabled={submitting || cardCooldownRemaining > 0} onClick={() => pickCard(index)} className={`aspect-[4/5] rounded-xl border-2 border-[#d7ad52]/50 bg-[#10211d] text-4xl text-[#d7ad52] shadow-lg transition hover:-translate-y-1 hover:border-[#f2cf79] disabled:cursor-not-allowed disabled:opacity-50 ${cardRisk.multiplier >= 3 ? 'card-stress' : ''}`}>✣</button>
+                  <button key={index} disabled={submitting || cardCooldownRemaining > 0} onClick={() => pickCard(index)} className={`aspect-4/5 rounded-xl border-2 border-[#d7ad52]/50 bg-[#10211d] text-4xl text-[#d7ad52] shadow-lg transition hover:-translate-y-1 hover:border-[#f2cf79] disabled:cursor-not-allowed disabled:opacity-50 ${cardRisk.multiplier >= 3 ? 'card-stress' : ''}`}>✣</button>
                 ))}
               </div>
             </>
@@ -586,7 +586,7 @@ export default function RoundPlay() {
               <p className={`mb-4 text-sm font-bold ${noPayoutHand ? 'text-red-300' : 'text-[#f2cf79]'}`} role="status">
                 {noPayoutHand
                   ? 'Dead hand — every card paid out 0 points.'
-                  : `${revealedRisk?.level} · ×${revealedRisk?.multiplier} stakes`}
+                  : `${revealedRisk?.level} · x${revealedRisk?.multiplier} stakes`}
               </p>
               <div className="mb-4 flex justify-center gap-3 md:gap-6">
                 {cards.map((card, index) => {
