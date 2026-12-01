@@ -630,6 +630,87 @@
   }
 }
 
+.card-reveal {
+  perspective: 900px;
+}
+
+.card-reveal__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: card-flip-reveal 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.card-reveal__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  backface-visibility: hidden;
+}
+
+.card-reveal__back {
+  border: 1px solid rgba(215, 173, 82, 0.5);
+  color: #d7ad52;
+  background: #10211d;
+  font-size: 2.25rem;
+}
+
+.card-reveal__front {
+  transform: rotateY(180deg);
+}
+
+.card-stress {
+  animation: card-stress-shake 2.4s ease-in-out infinite;
+}
+
+.card-risk--extreme {
+  animation: card-risk-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes card-flip-reveal {
+  from {
+    transform: rotateY(0deg);
+  }
+
+  to {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes card-stress-shake {
+  0%, 88%, 100% {
+    transform: translateX(0) rotate(0);
+  }
+
+  90% {
+    transform: translateX(-2px) rotate(-1deg);
+  }
+
+  92% {
+    transform: translateX(2px) rotate(1deg);
+  }
+
+  94% {
+    transform: translateX(-1px) rotate(0);
+  }
+}
+
+@keyframes card-risk-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(248, 113, 113, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 18px rgba(248, 113, 113, 0.2);
+  }
+}
+
 @keyframes attack-blackout-in {
   from {
     opacity: 0;
@@ -645,6 +726,15 @@
   .attack-blackout {
     transition-duration: 0ms;
     animation-duration: 0ms;
+  }
+
+  .card-reveal__inner {
+    animation-duration: 0ms;
+  }
+
+  .card-stress,
+  .card-risk--extreme {
+    animation: none;
   }
 }
 

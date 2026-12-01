@@ -56,6 +56,17 @@ const isPenaltyQuestionAt = (attack, index) =>
   attack.configuration.penaltyQuestions.includes(index + 1);
 
 const TIMED_ATTACKS = ["blackout", "blur", "screen_shake"];
+const CARD_PICK_COOLDOWN_MS = 2_000;
+const BALLOON_SWITCH_DELAY_MS = 3_000;
+const BALLOON_MAX_CLICKS_PER_SECOND = 1;
+
+const getBalloonSwitchAvailableAt = (spawnedAt) => {
+  const spawnedAtMs = new Date(spawnedAt).getTime();
+  if (!Number.isFinite(spawnedAtMs)) {
+    throw new ApiError(500, "Balloon spawn time is invalid");
+  }
+  return spawnedAtMs + BALLOON_SWITCH_DELAY_MS;
+};
 
 // Applies a defence's effect keys to an attack's configuration. Keys the
 // defence does not set leave the attack unchanged.
@@ -158,6 +169,13 @@ const toClientProgress = (progress) => {
 };
 
 const CARD_TYPES = ["cat", "rock", "lion"];
+const CARD_NO_PAYOUT_CHANCE = 0.15;
+const CARD_RISK_LEVELS = [
+  { minimumTurn: 0, label: "Warm-up", multiplier: 1 },
+  { minimumTurn: 10, label: "Rising stakes", multiplier: 2 },
+  { minimumTurn: 20, label: "High stakes", multiplier: 3 },
+  { minimumTurn: 30, label: "Peak stakes", multiplier: 5 },
+];
 
 // Hidden faces for one turn of the card game. The opening turns are all
 // cats; after that every card is independent, so any mix is possible.
@@ -165,6 +183,29 @@ const drawCards = (turn, gameConfig) =>
   turn < (gameConfig.guaranteedCatTurns ?? 0)
     ? ["cat", "cat", "cat"]
     : Array.from({ length: 3 }, () => CARD_TYPES[randomInt(CARD_TYPES.length)]);
+
+const drawCardHand = (turn, gameConfig) => ({
+  cards: drawCards(turn, gameConfig),
+  noPayout:
+    turn >= (gameConfig.guaranteedCatTurns ?? 0) &&
+    randomInt(100) < CARD_NO_PAYOUT_CHANCE * 100,
+});
+
+const getCardRisk = (turn) =>
+  CARD_RISK_LEVELS.reduce(
+    (risk, level) => (turn >= level.minimumTurn ? level : risk),
+    CARD_RISK_LEVELS[0],
+  );
+
+const getCardValues = (gameConfig, turn, noPayout) => {
+  const multiplier = getCardRisk(turn).multiplier;
+  return Object.fromEntries(
+    Object.entries(gameConfig.cardValues ?? {}).map(([card, value]) => [
+      card,
+      noPayout ? 0 : value * multiplier,
+    ]),
+  );
+};
 
 const startRound = asyncHandler(async (req, res) => {
   const { roundId } = req.params;
@@ -228,14 +269,15 @@ const startRound = asyncHandler(async (req, res) => {
     throw new ApiError(409, "This team has already completed the round");
   }
 
+  const team = await Team.findById(teamId).select("teamName points");
+  if (!team) {
+    throw new ApiError(404, "Team not found");
+  }
+
   // A team that can afford the cheapest defence must buy one before starting.
   // Teams that cannot afford any defence (including zero points) may start without.
   if (defenceOptions.length && !progress?.selectedDefence) {
     const cheapestCost = Math.min(...defenceOptions.map((d) => d.cost));
-    const team = await Team.findById(teamId).select("points");
-    if (!team) {
-      throw new ApiError(404, "Team not found");
-    }
     if (team.points >= cheapestCost) {
       throw new ApiError(409, "Buy a defence before starting this round");
     }
@@ -245,13 +287,22 @@ const startRound = asyncHandler(async (req, res) => {
     progress = await RoundProgress.create({
       team: teamId,
       round: round._id,
+      teamName: team.teamName,
+      roundName: round.roundName,
       status: "in_progress",
     });
-  } else if (progress.status === "not_started") {
-    progress.status = "in_progress";
-    await progress.save();
-  } else if (progress.status !== "in_progress") {
-    throw new ApiError(409, "Round progress has an invalid status");
+  } else {
+    if (progress.status === "not_started") {
+      progress.status = "in_progress";
+    } else if (progress.status !== "in_progress") {
+      throw new ApiError(409, "Round progress has an invalid status");
+    }
+
+    progress.teamName = team.teamName;
+    progress.roundName = round.roundName;
+    if (progress.isModified()) {
+      await progress.save();
+    }
   }
 
   // The team's purchased defence changes the attack it will face.
@@ -290,7 +341,11 @@ const startRound = asyncHandler(async (req, res) => {
     progress =
       (await RoundProgress.findOneAndUpdate(
         { _id: progress._id, gameState: null },
-        { $set: { gameState: { turn: 0, cards: drawCards(0, round.gameConfig) } } },
+        {
+          $set: {
+            gameState: { turn: 0, ...drawCardHand(0, round.gameConfig) },
+          },
+        },
         { new: true },
       )) ?? (await RoundProgress.findById(progress._id));
   }
@@ -909,6 +964,13 @@ const purchaseDefence = asyncHandler(async (req, res) => {
         throw new ApiError(400, "This round has no attack to defend against");
       }
 
+      const teamSnapshot = await Team.findById(teamId)
+        .select("teamName")
+        .session(session);
+      if (!teamSnapshot) {
+        throw new ApiError(404, "Team not found");
+      }
+
       const defence = await Defence.findOne({
         attack: round.attack,
         level,
@@ -929,7 +991,13 @@ const purchaseDefence = asyncHandler(async (req, res) => {
             status: "not_started",
             selectedDefence: null,
           },
-          { $set: { selectedDefence: defence._id } },
+          {
+            $set: {
+              selectedDefence: defence._id,
+              teamName: teamSnapshot.teamName,
+              roundName: round.roundName,
+            },
+          },
           { upsert: true, new: true, session, setDefaultsOnInsert: true },
         );
       } catch (error) {
@@ -1040,8 +1108,30 @@ const pickCard = asyncHandler(async (req, res) => {
         throw new ApiError(409, "This turn has already been played");
       }
 
+      const now = Date.now();
+      if (state.nextPickAvailableAt != null) {
+        const nextPickAvailableAt = new Date(
+          state.nextPickAvailableAt,
+        ).getTime();
+        if (!Number.isFinite(nextPickAvailableAt)) {
+          throw new ApiError(500, "Card pick cooldown is invalid");
+        }
+        if (now < nextPickAvailableAt) {
+          throw new ApiError(409, "Wait before picking the next card");
+        }
+      }
+
       const picked = state.cards[cardIndex];
-      const value = round.gameConfig.cardValues?.[picked];
+      const baseValue = round.gameConfig.cardValues?.[picked];
+      if (!Number.isFinite(baseValue)) {
+        throw new ApiError(500, "Card values are not configured correctly");
+      }
+      const cardValues = getCardValues(
+        round.gameConfig,
+        turn,
+        state.noPayout === true,
+      );
+      const value = cardValues[picked];
       if (!Number.isFinite(value)) {
         throw new ApiError(500, "Card values are not configured correctly");
       }
@@ -1057,6 +1147,10 @@ const pickCard = asyncHandler(async (req, res) => {
       );
 
       const nextTurn = turn + 1;
+      const nextPickAvailableAt = new Date(now + CARD_PICK_COOLDOWN_MS);
+      const nextHand = drawCardHand(nextTurn, round.gameConfig);
+      const risk = getCardRisk(turn);
+      const nextRisk = getCardRisk(nextTurn);
       const updatedProgress = await RoundProgress.findOneAndUpdate(
         {
           _id: progress._id,
@@ -1069,7 +1163,8 @@ const pickCard = asyncHandler(async (req, res) => {
           $set: {
             gameState: {
               turn: nextTurn,
-              cards: drawCards(nextTurn, round.gameConfig),
+              ...nextHand,
+              nextPickAvailableAt,
             },
           },
         },
@@ -1087,12 +1182,19 @@ const pickCard = asyncHandler(async (req, res) => {
 
       result = {
         cards: state.cards,
+        cardValues,
         pickedIndex: cardIndex,
         picked,
         pointsChange,
+        noPayoutHand: state.noPayout === true,
+        riskLevel: risk.label,
+        riskMultiplier: risk.multiplier,
         teamPoints: updatedTeam.points,
         roundPointsEarned: updatedProgress.pointsEarned,
         nextTurn,
+        nextRiskLevel: nextRisk.label,
+        nextRiskMultiplier: nextRisk.multiplier,
+        cardPickAvailableAt: nextPickAvailableAt,
       };
     });
   } finally {
@@ -1184,7 +1286,10 @@ const nextBalloon = asyncHandler(async (req, res) => {
         if (!updated) {
           throw new ApiError(409, "The first balloon was already dealt");
         }
-        result = { balloon: { turn: 0, color: first.color } };
+        result = {
+          balloon: { turn: 0, color: first.color },
+          switchAvailableAt: getBalloonSwitchAvailableAt(first.spawnedAt),
+        };
         return;
       }
 
@@ -1195,18 +1300,30 @@ const nextBalloon = asyncHandler(async (req, res) => {
         );
       }
 
+      const now = Date.now();
+      const switchAvailableAt = getBalloonSwitchAvailableAt(state.spawnedAt);
+      if (now < switchAvailableAt) {
+        throw new ApiError(409, "Wait before switching to the next balloon");
+      }
+
       const burstClicks = balloonTypes[state.color]?.burstClicks;
       if (!Number.isInteger(burstClicks) || burstClicks < 1) {
         throw new ApiError(500, "Balloon burst click is not configured");
       }
-      const elapsedSeconds =
-        (Date.now() - new Date(state.spawnedAt).getTime()) / 1000;
+      const elapsedSeconds = (now - new Date(state.spawnedAt).getTime()) / 1000;
+      const maxAllowedClicks =
+        1 +
+        Math.floor(
+          Math.max(0, elapsedSeconds) *
+            Math.min(maxClicksPerSecond, BALLOON_MAX_CLICKS_PER_SECOND),
+        );
+      if (clicks > maxAllowedClicks) {
+        throw new ApiError(409, "Balloon clicks are limited to one per second");
+      }
       const burst = clicks >= burstClicks;
-      // A claimed click count above what a person can click in that time is
-      // trimmed, so a modified frontend cannot invent points.
       const pointsBanked = burst
         ? 0
-        : Math.min(clicks, Math.floor(maxClicksPerSecond * elapsedSeconds));
+        : Math.min(clicks, maxAllowedClicks);
 
       const next = dealBalloon();
       const updatedProgress = await RoundProgress.findOneAndUpdate(
@@ -1241,6 +1358,7 @@ const nextBalloon = asyncHandler(async (req, res) => {
         teamPoints: updatedTeam.points,
         roundPointsEarned: updatedProgress.pointsEarned,
         balloon: { turn: turn + 1, color: next.color },
+        switchAvailableAt: getBalloonSwitchAvailableAt(next.spawnedAt),
       };
     });
   } finally {
@@ -1294,12 +1412,25 @@ const playRound = asyncHandler(async (req, res) => {
 
   let content;
   if (round.roundType === "credit_earning") {
-    content = { cardTurn: progress.gameState?.turn };
+    const cardRisk = getCardRisk(progress.gameState?.turn ?? 0);
+    content = {
+      cardTurn: progress.gameState?.turn,
+      cardPickAvailableAt:
+        progress.gameState?.nextPickAvailableAt ?? null,
+      cardRiskLevel: cardRisk.label,
+      cardRiskMultiplier: cardRisk.multiplier,
+    };
   } else if (round.gameConfig?.gameType === "balloon_burst") {
     // The current balloon, so a refreshed page can carry on.
     content = {
       balloon: progress.gameState?.color
-        ? { turn: progress.gameState.turn, color: progress.gameState.color }
+        ? {
+            turn: progress.gameState.turn,
+            color: progress.gameState.color,
+            switchAvailableAt: getBalloonSwitchAvailableAt(
+              progress.gameState.spawnedAt,
+            ),
+          }
         : null,
     };
   } else {

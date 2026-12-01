@@ -39,11 +39,19 @@ export default function AdminCreateTeam() {
         <nav className="mt-8 grid gap-2 text-sm">
           <a href="/admin/teams" className="rounded-md bg-[#d7ad52]/15 px-4 py-3">Teams</a>
           <a href="/admin/leaderboard" className="rounded-md px-4 py-3 text-[#a7afa3] hover:bg-[#d7ad52]/10">Leaderboard</a>
+          <a href="/admin/round-progress" className="rounded-md px-4 py-3 text-[#a7afa3] hover:bg-[#d7ad52]/10">Round progress</a>
           <button onClick={logout} className="mt-4 px-4 py-3 text-left text-[#a7afa3]">Logout</button>
         </nav>
       </aside>
       <div className="md:ml-56">
-        <header className="flex justify-end border-b border-[#d7ad52]/15 px-6 py-4 md:hidden"><button onClick={logout} className="text-sm">Logout</button></header>
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d7ad52]/15 px-6 py-4 md:hidden">
+          <nav className="flex flex-wrap gap-4 text-sm">
+            <a href="/admin/teams">Teams</a>
+            <a href="/admin/leaderboard">Leaderboard</a>
+            <a href="/admin/round-progress">Round progress</a>
+          </nav>
+          <button onClick={logout} className="text-sm">Logout</button>
+        </header>
         <div className="mx-auto max-w-3xl p-6 md:p-10">
           <span className="text-xs font-bold tracking-[.16em] text-[#d7ad52]">TEAM MANAGEMENT</span>
           <h1 className="mt-2 text-3xl font-semibold">Create Team</h1>

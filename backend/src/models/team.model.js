@@ -39,6 +39,24 @@ const teamSchema = new mongoose.Schema(
       enum: ["not_started", "in_progress", "completed"],
       default: "not_started",
     },
+    fullscreenExitCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    fullscreenExitEventIds: {
+      type: [String],
+      default: [],
+      select: false,
+    },
+    isDisqualified: {
+      type: Boolean,
+      default: false,
+    },
+    disqualifiedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import jwt from "jsonwebtoken";
 import Team from "../models/team.model.js";
+import RoundProgress from "../models/roundProgress.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -62,6 +63,60 @@ const adminLogout = asyncHandler(async (_req, res) => {
     .clearCookie("adminToken", cookieOptions)
     .status(200)
     .json(new ApiResponse(200, null, "Admin logged out successfully"));
+});
+
+const getRoundProgress = asyncHandler(async (_req, res) => {
+  const records = await RoundProgress.find()
+    .sort({ updatedAt: -1 })
+    .populate({ path: "team", select: "teamName" })
+    .populate({ path: "round", select: "roundName roundNumber" })
+    .lean();
+
+  const updates = [];
+  const progress = records.map((record, index) => {
+    const teamName = record.team?.teamName || record.teamName || "Unknown team";
+    const roundName = record.round?.roundName || record.roundName || "Unknown round";
+    const snapshot = {};
+
+    if (record.team?.teamName && record.teamName !== record.team.teamName) {
+      snapshot.teamName = record.team.teamName;
+    }
+    if (record.round?.roundName && record.roundName !== record.round.roundName) {
+      snapshot.roundName = record.round.roundName;
+    }
+    if (Object.keys(snapshot).length) {
+      updates.push({
+        updateOne: {
+          filter: { _id: record._id },
+          update: { $set: snapshot },
+        },
+      });
+    }
+
+    return {
+      key: `${teamName}-${roundName}-${record.startedAt?.toISOString?.() ?? index}`,
+      teamName,
+      roundName,
+      roundNumber: record.round?.roundNumber ?? null,
+      status: record.status,
+      pointsEarned: record.pointsEarned,
+      startedAt: record.startedAt,
+      completedAt: record.completedAt,
+      updatedAt: record.updatedAt,
+    };
+  });
+
+  if (updates.length) {
+    await RoundProgress.bulkWrite(updates, { timestamps: false });
+  }
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      { progress },
+      "Round progress fetched successfully",
+    ),
+  );
 });
 
 const allocateTeamName = async (teamLabel) => {
@@ -205,4 +260,10 @@ const registerTeam = asyncHandler(async (req, res) => {
   );
 });
 
-export { adminLogin, adminLogout, generateAccessCode, registerTeam };
+export {
+  adminLogin,
+  adminLogout,
+  generateAccessCode,
+  getRoundProgress,
+  registerTeam,
+};

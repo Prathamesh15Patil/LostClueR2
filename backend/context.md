@@ -46,11 +46,12 @@ Every round has a `duration` in seconds. A round ends when the timer reaches zer
 
 ### Round 1 - Cat, Rock and Lion (credit round)
 - Three face-down cards are shown. The team picks one.
-- Card values: cat = +5, rock = 0, lion = -5.
-- The first 3 turns are always three cats, then every card is random.
+- Base card values: cat = +5, rock = 0, lion = -5. Stakes rise to ×2 from turn 10, ×3 from turn 20, and ×5 from turn 30.
+- The first 3 turns are always three cats. Later hands have a 15% chance to pay out 0 points regardless of the picked card.
 - After a pick, the server reveals **all three** cards of that turn (so the player sees what they missed), says how many points changed, and deals the next turn.
 - A team's points never go below zero, and the round's gain never goes below zero.
-- A **Stop / Keep my points** button ends the round at any time.
+- A **Stop / Keep my points** button asks for confirmation, then ends the round at any time.
+- The risk tier and possible card values are shown before a pick. High risk tiers use restrained shake/pulse animations, disabled when reduced motion is preferred.
 - Purpose: earn points to buy defences.
 
 ### Round 2 - BODMAS
@@ -143,20 +144,21 @@ The timer shown on screen must be derived from the server: `remaining = duration
 2. **Dashboard / waiting**: team name, current points, rank, list of rounds with status (locked, ready, in progress, completed), and the next action.
 3. **Defence shop (breathing period)**: 3-minute countdown, reduced to 1 minute after a defence purchase; points balance, the next attack described, three defence cards (Basic / Advanced / Premium) with cost and effect, a "bought" state and a "not enough points" state, and a note when buying is mandatory.
 4. **Round intro / demo**: round title, description, optional demo, a Play button.
-5. **Credit game**: three face-down cards, current turn, round points and total points, Stop button, reveal animation of all three cards, timer.
+5. **Credit game**: three face-down cards, current turn, round points and total points, rising risk tiers, a confirmed Stop button, reveal animation of all three cards, timer.
 6. **BODMAS game**: expression, numeric input, submit button(s) (possibly several), timer, points, question counter, correct/wrong feedback.
 7. **Missing Letters game**: pattern with the blank highlighted, hint, full-word input, penalty-question warning banner, timer, penalty seconds feedback.
 8. **Turtle story game**: chapter heading and title, story text, prompt, four options, progress through chapters, a way to see earlier questions.
 9. **Sudoku game**: 4x4 grid with fixed (locked) and editable cells, number input, Submit, timer.
 10. **Balloon game**: one big balloon image (normal and burst versions per colour) that grows slightly on each click, Next button, current points, timer, screen shake effect. No click counter. The demo shows one balloon at a time.
 11. **Round result**: points earned, total, rank, button to continue.
-12. **Leaderboard**: ranked table of team name and points, highlighting the logged-in team. Ties share a rank.
+12. **Leaderboard**: ranked table of team name and points, showing the logged-in team's points and `?` for every other team. Ties share a rank.
 13. **Attack overlays** (reusable): blur, blackout and shake wrappers around the game area, plus the penalty warning banner.
 
 ### Admin screens
 1. **Admin login**: username and password.
 2. **Create team**: form with team label, leader name, leader email. Step 1 shows a generated team name and a 6-digit access code as a preview. Step 2 confirms and registers the team.
-3. **Admin leaderboard**: same table as the team leaderboard.
+3. **Admin leaderboard**: ranked table showing every team's points.
+4. **Round progress**: team and round names, status, points earned, and start/completion times for each progress record.
 
 ---
 
@@ -181,12 +183,15 @@ Errors on every route come back as `{ "success": false, "message": "..." }`. Com
 | POST | `/teams/login` | `{ "teamName": "Team1", "accessCode": "aval1" }` | `{ team: { _id, teamName, leaderName, leaderEmail, points, roundsPlayed, status } }` |
 | GET | `/teams/me` | none | `{ team: { ...same } }` |
 | POST | `/teams/logout` | none | `null` |
+| POST | `/teams/fullscreen-exit` | `{ "eventId": "unique-browser-event-id" }` | `{ exitCount, maxExitWarnings, disqualified }` |
+
+Team gameplay requires browser fullscreen; the first five recorded exits show warnings. The sixth disqualifies the team, zeros its points and every round's `pointsEarned`, marks every round completed, and blocks further team gameplay requests. The admin portal is not subject to fullscreen enforcement.
 
 ### 7.2 Round information
 
 | Method | URL | Notes |
 |---|---|---|
-| GET | `/rounds` | Team cookie. Returns `{ rounds: [{ _id, roundNumber, roundName, roundType, roundDescription, duration, status, attackEnabled, gameConfig: { gameType, title }, progressStatus }] }` in play order. `progressStatus` is this team's status for the round: `not_started`, `in_progress` or `completed`. Use it for the dashboard and to find the round IDs. |
+| GET | `/rounds` | Team cookie. Returns `{ rounds: [{ _id, roundNumber, roundName, roundType, roundDescription, duration, status, attackEnabled, gameConfig: { gameType, title }, progressStatus, pointsEarned }] }` in play order. `progressStatus` is this team's status for the round: `not_started`, `in_progress` or `completed`. The dashboard displays `pointsEarned` for completed rounds. |
 | GET | `/rounds/:roundId` | Returns `{ round: { _id, roundNumber, roundName, roundType, roundDescription, duration, status, gameConfig, attackEnabled, attack: { attackName, attackType, description, configuration } } }`. Assessment rounds never include questions. Attack configuration here is the base (undefended) configuration and is trimmed to public fields. |
 
 `roundType` is `credit_earning` or `assessment`. `gameConfig.gameType` is one of `card_gamble`, `bodmas`, `missing_letters`, `turtle_family`, `sudoku`, `balloon_burst`. `gameConfig` also has `title` and `description`, and may have `demoQuestion`.
@@ -221,7 +226,7 @@ Every round uses the same three steps. `start` prepares the round (no timer). `p
 
 **POST `/rounds/:roundId/play`** (body `{}`). Starts the timer the first time only. Returns:
 - all rounds: `{ startedAt, duration, progress }`
-- credit round: plus `cardTurn` (the turn number the server expects next)
+- credit round: plus `cardTurn` (the turn number the server expects next), `cardRiskLevel`, and `cardRiskMultiplier`
 - balloon round: plus `balloon` (`null` before the first balloon, otherwise `{ turn, color }`)
 - other assessment rounds: plus `currentQuestion`
 
@@ -251,21 +256,25 @@ Wrong answer: `{ "correct": false }`. In the Turtle round every wrong answer cos
 
 Errors: 409 "Play has not started", 409 "Round time has expired", 409 "Submitted question is not the current question".
 
-**POST `/rounds/:roundId/card`** (credit round). Body `{ "cardIndex": 0, "turn": 3 }`. `cardIndex` is 0 to 2. `turn` must equal the server's current turn: use `cardTurn` from `play`, then `nextTurn` from each response. Returns:
+**POST `/rounds/:roundId/card`** (credit round). Body `{ "cardIndex": 0, "turn": 19 }`. `cardIndex` is 0 to 2. `turn` must equal the server's current turn: use `cardTurn` from `play`, then `nextTurn` from each response. Picks after the first are limited by a server-enforced 2-second cooldown. Returns `cardPickAvailableAt` so the client can show the cooldown, plus the actual `cardValues` for the revealed hand:
 ```json
-{ "cards": ["cat","lion","rock"], "pickedIndex": 0, "picked": "cat", "pointsChange": 5,
-  "teamPoints": 40, "roundPointsEarned": 20, "nextTurn": 4 }
+{ "cards": ["cat","lion","rock"], "cardValues": { "cat": 10, "rock": 0, "lion": -10 },
+  "pickedIndex": 0, "picked": "cat", "pointsChange": 10, "riskLevel": "Rising stakes",
+  "riskMultiplier": 2, "noPayoutHand": false, "teamPoints": 40, "roundPointsEarned": 20,
+  "nextTurn": 20, "nextRiskLevel": "High stakes", "nextRiskMultiplier": 3,
+  "cardPickAvailableAt": "2026-12-01T10:00:02.000Z" }
 ```
-`cards` is all three faces of the turn just played, for the reveal. 409 "This turn has already been played" means the turn number was wrong.
+`cards` is all three faces of the turn just played, for the reveal. The card values are multiplied by the current risk tier, except on a no-payout hand where all values are 0. `noPayoutHand` is disclosed only after the pick. 409 "This turn has already been played" means the turn number was wrong.
 
 **POST `/rounds/:roundId/balloon`** (balloon round)
-- First balloon: body `{}`. Returns `{ balloon: { turn: 0, color: "red" } }`.
+- First balloon: body `{}`. Returns `{ balloon: { turn: 0, color: "red" }, switchAvailableAt }`.
 - Every later call is the Next button: body `{ "turn": 0, "clicks": 5 }` where `turn` is the current balloon's turn and `clicks` is how many times the player clicked it. Returns:
 ```json
 { "burst": false, "pointsBanked": 5, "teamPoints": 90, "roundPointsEarned": 25,
-  "balloon": { "turn": 1, "color": "green" } }
+  "balloon": { "turn": 1, "color": "green" }, "switchAvailableAt": 1790000000000 }
 ```
 `burst: true` means `clicks` reached the colour's burst click and 0 points were banked. The frontend shows the burst image locally on that click, stops counting clicks, and lets the player press Next (sending the clicks it counted). The burst clicks are in `gameConfig.balloonTypes`, e.g. `{ red: { burstClicks: 5 }, ... }`.
+Players can click each balloon at most once per second and must wait 3 seconds after it appears before switching to the next one. `switchAvailableAt` is the server timestamp (milliseconds since epoch) when switching is allowed.
 
 **POST `/rounds/:roundId/complete`** (body `{}`). Ends the round. Credit round: allowed any time (this is the Stop button). Assessment rounds: only allowed once the time has run out (otherwise 409). Returns `{ progress }`. Completing twice is safe.
 
@@ -273,7 +282,7 @@ Errors: 409 "Play has not started", 409 "Round time has expired", 409 "Submitted
 
 | Method | URL | Auth | Success data |
 |---|---|---|---|
-| GET | `/leaderboard` | none | `[ { rank, teamName, points } ]` highest first, equal points share a rank |
+| GET | `/leaderboard` | none | `[ { rank, teamName } ]` highest first, equal points share a rank; points are not exposed |
 | GET | `/leaderboard/me` | team cookie | `{ teamName, points, rank }` |
 
 ### 7.6 Admin
@@ -284,9 +293,11 @@ Errors: 409 "Play has not started", 409 "Round time has expired", 409 "Submitted
 | POST | `/admin/logout` | none | `null` |
 | POST | `/admin/generateAccessCode` | `{ "teamName": "Alpha", "leaderName": "Asha Rao", "leaderEmail": "asha@example.com" }` | `{ teamId, teamName: "Alpha_LOST01", leaderName, leaderEmail, accessCode: "483920", previewToken, expiresInSeconds: 900 }` |
 | POST | `/admin/register` | `{ "previewToken": "..." }` | `{ team: { teamId, teamName } }` |
-| GET | `/admin/` | none | same as the public leaderboard |
+| GET | `/admin/` | admin cookie | `[ { rank, teamName, points } ]` highest first, equal points share a rank |
+| GET | `/admin/round-progress` | none | `{ progress: [{ teamName, roundName, roundNumber, status, pointsEarned, startedAt, completedAt, updatedAt }] }` |
 
 `generateAccessCode` only previews; nothing is saved until `register`. The preview token expires after 15 minutes. `teamName` is letters and numbers only, 1 to 40 characters.
+Round-progress records keep team and round name snapshots alongside their references. The admin round-progress view backfills those snapshots for existing records when the names are available.
 
 ### 7.7 Open items (backend not built yet)
 - The server does not yet stop a team starting round 3 before finishing round 2. The frontend should enforce the order for now.

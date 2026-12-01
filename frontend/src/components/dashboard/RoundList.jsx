@@ -35,6 +35,11 @@ function RoundList({ rounds, onSelect }) {
               <span className="eyebrow">ROUND {String(round.roundNumber).padStart(2, '0')}</span>
               <h3>{round.roundName}</h3>
               <p>{round.roundDescription}</p>
+              {status === 'completed' && (
+                <p className="mt-2 text-sm text-[#f2cf79]">
+                  Points earned: <strong>{round.pointsEarned ?? 0}</strong>
+                </p>
+              )}
             </div>
             <span className={`status-pill status-pill--${status}`}>
               {statusLabels[status]}

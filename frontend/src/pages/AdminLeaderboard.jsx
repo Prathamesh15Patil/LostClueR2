@@ -23,9 +23,17 @@ export default function AdminLeaderboard() {
     <main className="min-h-screen bg-[#081311] text-[#f3edda]">
       <aside className="fixed bottom-0 left-0 top-0 hidden w-56 border-r border-[#d7ad52]/15 bg-[#0c1a17] p-5 md:block">
         <h2 className="text-sm font-bold text-[#d7ad52]">Treasure Hunt Admin</h2>
-        <nav className="mt-8 grid gap-2 text-sm"><a href="/admin/teams" className="rounded-md px-4 py-3 text-[#a7afa3]">Teams</a><a href="/admin/leaderboard" className="rounded-md bg-[#d7ad52]/15 px-4 py-3">Leaderboard</a><button onClick={logout} className="mt-4 px-4 py-3 text-left text-[#a7afa3]">Logout</button></nav>
+        <nav className="mt-8 grid gap-2 text-sm"><a href="/admin/teams" className="rounded-md px-4 py-3 text-[#a7afa3]">Teams</a><a href="/admin/leaderboard" className="rounded-md bg-[#d7ad52]/15 px-4 py-3">Leaderboard</a><a href="/admin/round-progress" className="rounded-md px-4 py-3 text-[#a7afa3]">Round progress</a><button onClick={logout} className="mt-4 px-4 py-3 text-left text-[#a7afa3]">Logout</button></nav>
       </aside>
       <div className="md:ml-56 p-6 md:p-10">
+        <nav className="mb-6 flex flex-wrap items-center justify-between gap-3 text-sm md:hidden">
+          <div className="flex flex-wrap gap-4">
+            <a href="/admin/teams">Teams</a>
+            <a href="/admin/leaderboard">Leaderboard</a>
+            <a href="/admin/round-progress">Round progress</a>
+          </div>
+          <button onClick={logout}>Logout</button>
+        </nav>
         <h1 className="mb-6 text-3xl font-semibold">Leaderboard</h1>
         <div className="max-w-3xl overflow-hidden rounded-xl border border-[#d7ad52]/20 bg-[#0c1a17]">
           <table className="w-full"><thead><tr className="border-b border-[#d7ad52]/15 text-xs text-[#a7afa3]"><th className="p-4 text-left">Rank</th><th className="p-4 text-left">Team</th><th className="p-4 text-right">Points</th></tr></thead><tbody>{rows.map((row) => <tr key={`${row.rank}-${row.teamName}`} className="border-b border-[#d7ad52]/10"><td className="p-4 text-[#f2cf79]">{row.rank}</td><td className="p-4">{row.teamName}</td><td className="p-4 text-right font-semibold">{row.points}</td></tr>)}</tbody></table>

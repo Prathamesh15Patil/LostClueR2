@@ -14,21 +14,27 @@ const getAllRounds = asyncHandler(async (req, res) => {
         "roundNumber roundName roundType roundDescription duration status attackEnabled gameConfig.gameType gameConfig.title",
       )
       .lean(),
-    RoundProgress.find({ team: req.team._id }).select("round status").lean(),
+    RoundProgress.find({ team: req.team._id })
+      .select("round status pointsEarned")
+      .lean(),
   ]);
 
-  const statusByRound = new Map(
-    progresses.map((progress) => [String(progress.round), progress.status]),
+  const progressByRound = new Map(
+    progresses.map((progress) => [String(progress.round), progress]),
   );
 
   return res.status(200).json(
     new ApiResponse(
       200,
       {
-        rounds: rounds.map((round) => ({
-          ...round,
-          progressStatus: statusByRound.get(String(round._id)) ?? "not_started",
-        })),
+        rounds: rounds.map((round) => {
+          const progress = progressByRound.get(String(round._id));
+          return {
+            ...round,
+            progressStatus: progress?.status ?? "not_started",
+            pointsEarned: progress?.pointsEarned ?? 0,
+          };
+        }),
       },
       "Rounds fetched successfully",
     ),

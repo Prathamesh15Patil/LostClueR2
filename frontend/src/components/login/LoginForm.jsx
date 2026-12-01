@@ -14,14 +14,25 @@ function LoginForm() {
     event.preventDefault()
     setError('')
     setIsSubmitting(true)
+    let fullscreenRequest
+    try {
+      fullscreenRequest = document.documentElement.requestFullscreen?.()
+    } catch {
+      fullscreenRequest = undefined
+    }
+    fullscreenRequest?.catch(() => {})
 
     try {
       await apiRequest('/teams/login', {
         method: 'POST',
         body: { teamName, accessCode },
       })
+      await fullscreenRequest?.catch(() => {})
       navigate('/dashboard')
     } catch (requestError) {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen().catch(() => {})
+      }
       setError(requestError.message)
       setIsSubmitting(false)
     }
@@ -72,7 +83,7 @@ function LoginForm() {
       </PrimaryButton>
 
       <p className="login-form__help">
-        Having trouble? Ask your event organiser for assistance.
+        Team play requires fullscreen. Five exits are allowed; the next exit ends the game.
       </p>
     </form>
   )
