@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { apiRequest } from '../services/api'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 export default function AdminCreateTeam() {
   const navigate = useNavigate()
@@ -37,18 +37,18 @@ export default function AdminCreateTeam() {
       <aside className="fixed bottom-0 left-0 top-0 hidden w-56 border-r border-[#d7ad52]/15 bg-[#0c1a17] p-5 md:block">
         <h2 className="text-sm font-bold text-[rgb(215,173,82)]">Treasure Hunt Admin🐐🐐🐐</h2>
         <nav className="mt-8 grid gap-2 text-sm">
-          <a href="/admin/teams" className="rounded-md bg-[#d7ad52]/15 px-4 py-3">Teams</a>
-          <a href="/admin/leaderboard" className="rounded-md px-4 py-3 text-[#a7afa3] hover:bg-[#d7ad52]/10">Leaderboard</a>
-          <a href="/admin/round-progress" className="rounded-md px-4 py-3 text-[#a7afa3] hover:bg-[#d7ad52]/10">Round progress</a>
+          <Link to="/admin/teams" className="rounded-md bg-[#d7ad52]/15 px-4 py-3">Teams</Link>
+          <Link to="/admin/leaderboard" className="rounded-md px-4 py-3 text-[#a7afa3] hover:bg-[#d7ad52]/10">Leaderboard</Link>
+          <Link to="/admin/round-progress" className="rounded-md px-4 py-3 text-[#a7afa3] hover:bg-[#d7ad52]/10">Round progress</Link>
           <button onClick={logout} className="mt-4 px-4 py-3 text-left text-[#a7afa3]">Logout</button>
         </nav>
       </aside>
       <div className="md:ml-56">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d7ad52]/15 px-6 py-4 md:hidden">
           <nav className="flex flex-wrap gap-4 text-sm">
-            <a href="/admin/teams">Teams</a>
-            <a href="/admin/leaderboard">Leaderboard</a>
-            <a href="/admin/round-progress">Round progress</a>
+            <Link to="/admin/teams">Teams</Link>
+            <Link to="/admin/leaderboard">Leaderboard</Link>
+            <Link to="/admin/round-progress">Round progress</Link>
           </nav>
           <button onClick={logout} className="text-sm">Logout</button>
         </header>
