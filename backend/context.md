@@ -293,7 +293,8 @@ Players can click each balloon at most once per second and must wait 3 seconds a
 | POST | `/admin/logout` | none | `null` |
 | POST | `/admin/generateAccessCode` | `{ "teamName": "Alpha", "leaderName": "Asha Rao", "leaderEmail": "asha@example.com" }` | `{ teamId, teamName: "Alpha_LOST01", leaderName, leaderEmail, accessCode: "483920", previewToken, expiresInSeconds: 900 }` |
 | POST | `/admin/register` | `{ "previewToken": "..." }` | `{ team: { teamId, teamName } }` |
-| GET | `/admin/` | admin cookie | `[ { rank, teamName, points } ]` highest first, equal points share a rank |
+| GET | `/admin/session` | admin cookie | `{ authenticated: true }`, independent of whether any teams exist |
+| GET | `/admin/` | admin cookie | `[ { rank, teamName, points } ]` highest first, equal points share a rank; an empty team collection returns `[]` |
 | GET | `/admin/round-progress` | none | `{ progress: [{ teamName, roundName, roundNumber, status, pointsEarned, startedAt, completedAt, updatedAt }] }` |
 
 `generateAccessCode` only previews; nothing is saved until `register`. The preview token expires after 15 minutes. `teamName` is letters and numbers only, 1 to 40 characters.
