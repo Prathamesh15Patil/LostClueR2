@@ -28,6 +28,7 @@ export const sendAccessCodeEmail = async ({ to, leaderName, teamName, accessCode
 
   if (!response.ok) {
     console.error("Brevo email failed:", response.status, await response.text());
-    throw new ApiError(502, "The email could not be sent.");
+    // Not 502: the frontend treats 502 as "server down".
+    throw new ApiError(500, "The email could not be sent. Check the server logs.");
   }
 };
