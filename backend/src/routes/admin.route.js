@@ -3,6 +3,7 @@ import { getAdminLeaderboard } from "../controllers/leaderboard.controller.js";
 import {
   adminLogin,
   adminLogout,
+  emailTeamCredentials,
   generateAccessCode,
   getRoundProgress,
   registerTeam,
@@ -24,6 +25,7 @@ router.get("/session", verifyAdmin, (_req, res) =>
 );
 router.post("/generateAccessCode", verifyAdmin, generateAccessCode);
 router.post("/register", verifyAdmin, registerTeam);
+router.post("/email-credentials", verifyAdmin, emailTeamCredentials);
 router.get("/round-progress", verifyAdmin, getRoundProgress);
 router.get("/", verifyAdmin, getAdminLeaderboard);
 

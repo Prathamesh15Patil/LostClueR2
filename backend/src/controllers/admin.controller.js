@@ -200,7 +200,7 @@ const generateAccessCode = asyncHandler(async (req, res) => {
 });
 
 const registerTeam = asyncHandler(async (req, res) => {
-  const { previewToken, sendEmail } = req.body ?? {};
+  const { previewToken } = req.body ?? {};
   if (typeof previewToken !== "string" || !previewToken) {
     throw new ApiError(400, "A valid preview token is required.");
   }
@@ -247,23 +247,6 @@ const registerTeam = asyncHandler(async (req, res) => {
     throw error;
   }
 
-  // The team stays registered even if the email cannot be sent.
-  let emailSent = null;
-  if (sendEmail === true) {
-    try {
-      await sendAccessCodeEmail({
-        to: team.leaderEmail,
-        leaderName: team.leaderName,
-        teamName: team.teamName,
-        accessCode: preview.accessCode,
-      });
-      emailSent = true;
-    } catch (error) {
-      console.error("Failed to send access code email:", error.message);
-      emailSent = false;
-    }
-  }
-
   return res.status(201).json(
     new ApiResponse(
       201,
@@ -272,14 +255,38 @@ const registerTeam = asyncHandler(async (req, res) => {
           teamId: team.teamName,
           teamName: team.teamName,
         },
-        emailSent,
       },
       "Team registered successfully.",
     ),
   );
 });
 
+// Emails a registered team's name and access code to its leader.
+const emailTeamCredentials = asyncHandler(async (req, res) => {
+  const { teamName } = req.body ?? {};
+  if (typeof teamName !== "string" || !teamName.trim()) {
+    throw new ApiError(400, "A team name is required.");
+  }
+
+  const team = await Team.findOne({ teamName: teamName.trim() });
+  if (!team) {
+    throw new ApiError(404, "Team not found.");
+  }
+
+  await sendAccessCodeEmail({
+    to: team.leaderEmail,
+    leaderName: team.leaderName,
+    teamName: team.teamName,
+    accessCode: team.accessCode,
+  });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, { sentTo: team.leaderEmail }, "Email sent."));
+});
+
 export {
+  emailTeamCredentials,
   adminLogin,
   adminLogout,
   generateAccessCode,
