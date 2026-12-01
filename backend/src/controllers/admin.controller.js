@@ -268,7 +268,9 @@ const emailTeamCredentials = asyncHandler(async (req, res) => {
     throw new ApiError(400, "A team name is required.");
   }
 
-  const team = await Team.findOne({ teamName: teamName.trim() });
+  const team = await Team.findOne({ teamName: teamName.trim() }).select(
+    "+accessCode",
+  );
   if (!team) {
     throw new ApiError(404, "Team not found.");
   }
