@@ -767,6 +767,84 @@ const submitAnswer = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, result, message));
 });
 
+// Moves a stuck team past the current Missing Letters word. No points are
+// awarded and the last word cannot be skipped, so a team never skips out of
+// the round. The 30 second wait is enforced by the client only.
+const skipQuestion = asyncHandler(async (req, res) => {
+  const { roundId } = req.params;
+  const teamId = req.team?._id;
+  const { questionCode } = req.body ?? {};
+
+  if (!mongoose.Types.ObjectId.isValid(roundId)) {
+    throw new ApiError(400, "A valid round ID is required");
+  }
+  if (!teamId) {
+    throw new ApiError(401, "Team authentication is required");
+  }
+  if (typeof questionCode !== "string" || !questionCode.trim()) {
+    throw new ApiError(400, "A valid question code is required");
+  }
+
+  const round = await GameRound.findById(roundId);
+  if (!round || round.status !== "active") {
+    throw new ApiError(409, "Round is not active");
+  }
+
+  const progress = await RoundProgress.findOne({ team: teamId, round: round._id });
+  if (!progress || progress.status !== "in_progress" || !progress.startedAt) {
+    throw new ApiError(409, "Round is not in progress for this team");
+  }
+  const elapsedSeconds =
+    (Date.now() - progress.startedAt.getTime()) / 1000 + progress.penaltySeconds;
+  if (elapsedSeconds >= round.duration) {
+    throw new ApiError(409, "Round time has expired");
+  }
+
+  const questionIndex = progress.currentQuestionIndex;
+  const nextQuestionIndex = questionIndex + 1;
+  const currentQuestion = await Question.findById(
+    progress.questionOrder[questionIndex],
+  ).select("questionCode questionType");
+  if (
+    !currentQuestion ||
+    currentQuestion.questionCode !== questionCode.trim() ||
+    currentQuestion.questionType !== "missing_letters"
+  ) {
+    throw new ApiError(409, "This question cannot be skipped");
+  }
+  if (nextQuestionIndex >= progress.questionOrder.length) {
+    throw new ApiError(409, "The last word cannot be skipped");
+  }
+
+  const updated = await RoundProgress.findOneAndUpdate(
+    { _id: progress._id, status: "in_progress", currentQuestionIndex: questionIndex },
+    { $inc: { currentQuestionIndex: 1 } },
+    { new: true },
+  );
+  if (!updated) {
+    throw new ApiError(409, "Question was already processed");
+  }
+
+  const nextQuestion = await Question.findById(
+    progress.questionOrder[nextQuestionIndex],
+  ).select("questionCode questionType questionData points");
+  const attack =
+    round.attackEnabled && round.attack ? await Attack.findById(round.attack) : null;
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        nextQuestion: {
+          ...nextQuestion.toObject(),
+          isPenaltyQuestion: isPenaltyQuestionAt(attack, nextQuestionIndex),
+        },
+      },
+      "Question skipped",
+    ),
+  );
+});
+
 const completeRound = asyncHandler(async (req, res) => {
   const { roundId } = req.params;
   const teamId = req.team?._id;
@@ -1478,6 +1556,7 @@ export {
   pickCard,
   startRound,
   submitAnswer,
+  skipQuestion,
   completeRound,
   getDefenceOptions,
   purchaseDefence,

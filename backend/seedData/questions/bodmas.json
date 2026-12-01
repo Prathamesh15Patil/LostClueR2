@@ -7,7 +7,7 @@
       "expression": "8 + 4 * 2"
     },
     "answerKey": 16,
-    "points": 10,
+    "points": 5,
     "isActive": true
   },
   {
@@ -18,7 +18,7 @@
       "expression": "20 - 6 * 3"
     },
     "answerKey": 2,
-    "points": 10,
+    "points": 5,
     "isActive": true
   },
   {
@@ -29,7 +29,7 @@
       "expression": "5 + 12 / 4"
     },
     "answerKey": 8,
-    "points": 10,
+    "points": 5,
     "isActive": true
   },
   {
@@ -40,7 +40,7 @@
       "expression": "9 * 2 + 7"
     },
     "answerKey": 25,
-    "points": 10,
+    "points": 5,
     "isActive": true
   },
   {
@@ -51,7 +51,7 @@
       "expression": "30 / 5 + 4 * 2"
     },
     "answerKey": 14,
-    "points": 10,
+    "points": 5,
     "isActive": true
   },
   {
@@ -62,7 +62,7 @@
       "expression": "(8 + 4) * 3 - 10"
     },
     "answerKey": 26,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -73,7 +73,7 @@
       "expression": "48 / (2 + 6) * 5"
     },
     "answerKey": 30,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -84,7 +84,7 @@
       "expression": "7 + 3 * (10 - 4) / 2"
     },
     "answerKey": 16,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -95,7 +95,7 @@
       "expression": "(15 - 3) / 4 + 6 * 2"
     },
     "answerKey": 15,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -106,7 +106,7 @@
       "expression": "100 - 4 * (6 + 9)"
     },
     "answerKey": 40,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -117,7 +117,7 @@
       "expression": "18 / 3 * 2 + (5 - 1) * 3"
     },
     "answerKey": 24,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -128,7 +128,7 @@
       "expression": "2 * (3 + 4) * 5 - 20 / 4"
     },
     "answerKey": 65,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -139,7 +139,7 @@
       "expression": "(45 / 9 + 7) * (8 - 5)"
     },
     "answerKey": 36,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -150,7 +150,7 @@
       "expression": "60 - 12 / 3 * (2 + 5)"
     },
     "answerKey": 32,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -161,7 +161,7 @@
       "expression": "(9 - 5) * (6 + 2) / 4 + 11"
     },
     "answerKey": 19,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -172,7 +172,7 @@
       "expression": "5 * 6 - 8 / 2 + 3 * (4 - 1)"
     },
     "answerKey": 35,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -183,7 +183,7 @@
       "expression": "81 / 9 + 6 * (7 - 3) - 5"
     },
     "answerKey": 28,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -194,7 +194,7 @@
       "expression": "(12 + 8) / 5 * 3 - 2 * (9 - 6)"
     },
     "answerKey": 6,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -205,7 +205,7 @@
       "expression": "14 - (3 + 4) * 2 + 36 / 6"
     },
     "answerKey": 6,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -216,7 +216,7 @@
       "expression": "3 * (20 - 4 * 3) + 15 / 5"
     },
     "answerKey": 27,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -227,7 +227,7 @@
       "expression": "(7 + 5) * (10 - 8) / 6 + 2 * 9"
     },
     "answerKey": 22,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -238,7 +238,7 @@
       "expression": "64 / 8 / 2 + 5 * (3 + 4) - 9"
     },
     "answerKey": 30,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -249,7 +249,7 @@
       "expression": "2 * 3 * 4 - (18 - 6) / 3 + 7"
     },
     "answerKey": 27,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -260,7 +260,7 @@
       "expression": "(25 - 15) * 3 - 48 / (4 + 4)"
     },
     "answerKey": 24,
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -271,7 +271,7 @@
       "expression": "9 + 8 * (6 - 2) - 56 / 7 / 2"
     },
     "answerKey": 37,
-    "points": 15,
+    "points": 5,
     "isActive": true
   }
 ]
