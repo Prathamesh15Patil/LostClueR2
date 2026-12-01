@@ -14,6 +14,16 @@ const roundProgressSchema = new mongoose.Schema(
       required: true,
     },
 
+    teamName: {
+      type: String,
+      trim: true,
+    },
+
+    roundName: {
+      type: String,
+      trim: true,
+    },
+
     currentQuestionIndex: {
       type: Number,
       default: 0,

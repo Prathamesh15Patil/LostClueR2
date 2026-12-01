@@ -8,21 +8,12 @@ import Leaderboard from './pages/Leaderboard'
 import AdminLogin from './pages/AdminLogin'
 import AdminCreateTeam from './pages/AdminCreateTeam'
 import AdminLeaderboard from './pages/AdminLeaderboard'
+import AdminRoundProgress from './pages/AdminRoundProgress'
 import { Navigate, Route, Routes } from 'react-router'
 import { useEffect, useState } from 'react'
 import { apiRequest } from './services/api'
+import TeamGuard from './components/shared/TeamGuard'
 import './App.css'
-
-function TeamGuard({ children }) {
-  const [allowed, setAllowed] = useState(null)
-  useEffect(() => {
-    apiRequest('/teams/me')
-      .then(() => setAllowed(true))
-      .catch(() => setAllowed(false))
-  }, [])
-  if (allowed === null) return <main className="grid min-h-screen place-items-center bg-[#081311] text-[#a7afa3]">Checking team session…</main>
-  return allowed ? children : <Navigate to="/" replace />
-}
 
 function AdminGuard({ children }) {
   const [allowed, setAllowed] = useState(null)
@@ -39,15 +30,18 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<Login />} />
-      <Route path="/dashboard" element={<TeamGuard><Dashboard /></TeamGuard>} />
-      <Route path="/defence/:roundId" element={<TeamGuard><DefenceShop /></TeamGuard>} />
-      <Route path="/round/:roundId/intro" element={<TeamGuard><RoundIntro /></TeamGuard>} />
-      <Route path="/round/:roundId/play" element={<TeamGuard><RoundPlay /></TeamGuard>} />
-      <Route path="/round/:roundId/summary" element={<TeamGuard><RoundSummary /></TeamGuard>} />
-      <Route path="/leaderboard" element={<TeamGuard><Leaderboard /></TeamGuard>} />
+      <Route element={<TeamGuard />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/defence/:roundId" element={<DefenceShop />} />
+        <Route path="/round/:roundId/intro" element={<RoundIntro />} />
+        <Route path="/round/:roundId/play" element={<RoundPlay />} />
+        <Route path="/round/:roundId/summary" element={<RoundSummary />} />
+        <Route path="/leaderboard" element={<Leaderboard />} />
+      </Route>
       <Route path="/admin" element={<AdminLogin />} />
       <Route path="/admin/teams" element={<AdminGuard><AdminCreateTeam /></AdminGuard>} />
       <Route path="/admin/leaderboard" element={<AdminGuard><AdminLeaderboard /></AdminGuard>} />
+      <Route path="/admin/round-progress" element={<AdminGuard><AdminRoundProgress /></AdminGuard>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

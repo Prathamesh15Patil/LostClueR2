@@ -10,7 +10,7 @@ export default function DefenceShop() {
   const navigate = useNavigate()
   const [shop, setShop] = useState(null)
   const [round, setRound] = useState(null)
-  const [seconds, setSeconds] = useState(60)
+  const [seconds, setSeconds] = useState(180)
   const [error, setError] = useState('')
   const [buying, setBuying] = useState('')
   const [pendingDefence, setPendingDefence] = useState(null)
@@ -52,7 +52,7 @@ export default function DefenceShop() {
         teamPoints: data.teamPoints,
         selectedDefence: data.defence,
       }))
-      setSeconds(60)
+      setSeconds((remaining) => remaining > 60 ? 60 : remaining)
       setPendingDefence(null)
     } catch (e) {
       setError(e.message)
@@ -81,7 +81,7 @@ export default function DefenceShop() {
           </div>
         </div>
         <p className="mb-5 text-sm text-[#a7afa3]">
-          Purchasing a defence skips ahead in the breathing period and sets the remaining time to 1 minute.
+          Purchasing a defence reduces the remaining breathing period to 1 minute if more than 1 minute remains.
         </p>
         <section className="mb-5 grid gap-4 rounded-xl border border-red-400/20 bg-red-950/20 p-5 md:grid-cols-[1fr_auto] md:items-center">
           <div>
@@ -106,7 +106,7 @@ export default function DefenceShop() {
                 <h2 className="mt-2 text-xl font-semibold">{defence.defenceName}</h2>
                 <p className="mt-3 min-h-12 text-sm leading-6 text-[#a7afa3]">{defence.description}</p>
                 <div className="mt-5 flex items-center justify-between">
-                  <strong className="text-[#f2cf79]">{defence.cost} pts</strong>
+                  <strong className="text-[#f2cf79]">Cost: {defence.cost} pts</strong>
                   <button disabled={disabled || Boolean(buying)} onClick={() => setPendingDefence(defence)} className="rounded-md bg-[#d7ad52] px-4 py-2 text-sm font-bold text-[#081311] disabled:cursor-not-allowed disabled:opacity-50">
                     {bought ? 'Purchased' : shop.teamPoints < defence.cost ? 'Insufficient' : 'Buy'}
                   </button>
@@ -120,7 +120,7 @@ export default function DefenceShop() {
         cancelLabel="Cancel"
         confirmLabel={buying ? 'Purchasing…' : 'Confirm purchase'}
         description={pendingDefence
-          ? `Purchase ${pendingDefence.defenceName} for ${pendingDefence.cost} points? Your remaining breathing period will be reduced to 1 minute.`
+          ? `Purchase ${pendingDefence.defenceName} for ${pendingDefence.cost} points? If more than 1 minute remains, your breathing period will be reduced to 1 minute.`
           : ''}
         error={error}
         onCancel={() => {

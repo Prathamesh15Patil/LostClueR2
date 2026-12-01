@@ -1,14 +1,82 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { apiRequest } from '../services/api'
 import RoundShell from '../components/shared/RoundShell'
 import LoadingState from '../components/shared/LoadingState'
 import ErrorState from '../components/shared/ErrorState'
+import ConfirmationDialog from '../components/shared/ConfirmationDialog'
 import { formatTime, remainingSeconds } from '../components/shared/Timer'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'react-toastify'
 
-// The same message shown again replaces the toast instead of stacking.
-const notifyError = (message) => toast.error(message, { toastId: message })
+const ROUND_TOAST_ID = 'round-event'
+const CARD_PICK_COOLDOWN_MS = 2000
+const BLACKOUT_IMAGE_NAME = /^[a-z0-9][a-z0-9._-]*\.(?:svg|png|jpe?g|webp|gif)$/i
+
+function notifyRound(message, type = 'info') {
+  if (toast.isActive(ROUND_TOAST_ID)) {
+    toast.update(ROUND_TOAST_ID, {
+      render: message,
+      type,
+      autoClose: 2600,
+      closeButton: false,
+    })
+    return
+  }
+
+  toast(message, {
+    toastId: ROUND_TOAST_ID,
+    type,
+    autoClose: 2600,
+    closeButton: false,
+  })
+}
+
+const notifyError = (message) => notifyRound(message, 'error')
+
+function notifyPointResult(label, change, roundTotal) {
+  const result = change === 0
+    ? `${label}: no points gained or lost`
+    : `${label}: ${change > 0 ? '+' : ''}${change} points`
+  const type = change > 0 ? 'success' : change < 0 ? 'error' : 'info'
+  notifyRound(`${result} · round total ${roundTotal}`, type)
+}
+
+function JapaneseDummySite() {
+  return (
+    <section
+      aria-label="Japanese sample website"
+      lang="ja"
+      className="w-full max-w-2xl rounded-xl border border-[#d6d3c8] bg-[#f7f5ef]/90 p-5 text-[#24363a] shadow-2xl backdrop-blur-[2px] md:p-7"
+    >
+      <header className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#245b52] text-lg font-bold text-white">余</span>
+          <div>
+            <p className="font-semibold">余白の案内所</p>
+            <p className="text-xs tracking-[.12em] text-[#647476]">YOHaku INFORMATION</p>
+          </div>
+        </div>
+        <span className="rounded-full border border-[#245b52]/25 px-3 py-1 text-[10px] font-bold tracking-wider text-[#245b52]">テストページ</span>
+      </header>
+      <nav className="mt-4 flex gap-5 border-y border-[#24363a]/10 py-3 text-xs text-[#647476]">
+        <span>ホーム</span><span>お知らせ</span><span>よくある質問</span>
+      </nav>
+      <div className="py-5">
+        <p className="text-[10px] font-bold tracking-[.16em] text-[#9a7431]">本日のご案内</p>
+        <h2 className="mt-2 text-xl font-semibold md:text-2xl">ページを読み込んでいます。たぶん。</h2>
+        <p className="mt-3 text-sm leading-6 text-[#526267]">
+          お探しの情報はただいま確認中です。担当者も同じものを探しています。少々お待ちください。
+        </p>
+        <div className="mt-4 rounded-lg bg-[#e8eee8] p-4 text-sm leading-6">
+          深呼吸をひとつ。検索結果は増えませんが、気分は少し整うかもしれません。
+        </div>
+      </div>
+      <footer className="border-t border-[#24363a]/10 pt-3 text-xs text-[#647476]">
+        更新予定：必要性が確認でき次第。
+      </footer>
+    </section>
+  )
+}
 
 export default function RoundPlay() {
   const { roundId } = useParams()
@@ -19,7 +87,6 @@ export default function RoundPlay() {
   const [playData, setPlayData] = useState(null)
   const [question, setQuestion] = useState(null)
   const [answer, setAnswer] = useState('')
-  const [feedback, setFeedback] = useState('')
   const [remaining, setRemaining] = useState(0)
   const [penalty, setPenalty] = useState(0)
   const [cards, setCards] = useState(null)
@@ -27,14 +94,25 @@ export default function RoundPlay() {
   const [turn, setTurn] = useState(null)
   const [teamPoints, setTeamPoints] = useState(0)
   const [history, setHistory] = useState([])
+  const [cardPickAvailableAt, setCardPickAvailableAt] = useState(0)
+  const [cardRisk, setCardRisk] = useState({ level: 'Warm-up', multiplier: 1 })
+  const [revealedCardValues, setRevealedCardValues] = useState(null)
+  const [revealedRisk, setRevealedRisk] = useState(null)
+  const [noPayoutHand, setNoPayoutHand] = useState(false)
   const [grid, setGrid] = useState([])
   const [givenGrid, setGivenGrid] = useState([])
   const [selectedCell, setSelectedCell] = useState(null)
   const [failedBlackoutImages, setFailedBlackoutImages] = useState(() => new Set())
+  const [blackoutImages, setBlackoutImages] = useState([])
   const [turtleCooldownUntil, setTurtleCooldownUntil] = useState(null)
   const [turtleCooldownRemaining, setTurtleCooldownRemaining] = useState(0)
   const [balloon, setBalloon] = useState(null)
   const [clicks, setClicks] = useState(0)
+  const [clickReadyAt, setClickReadyAt] = useState(0)
+  const [switchAvailableAt, setSwitchAvailableAt] = useState(null)
+  const [cooldownNow, setCooldownNow] = useState(Date.now())
+  const [dummySiteAttackIndexes, setDummySiteAttackIndexes] = useState([])
+  const lastBalloonClickAt = useRef(0)
   const [submitting, setSubmitting] = useState(false)
   const [completeStarted, setCompleteStarted] = useState(false)
   const [confirmStop, setConfirmStop] = useState(false)
@@ -48,6 +126,13 @@ export default function RoundPlay() {
         const start = await apiRequest(`/rounds/${roundId}/start`, { method: 'POST', body: {} })
         if (!current) return
         setStartData(start)
+        if (start.attack?.attackType === 'blur') {
+          setDummySiteAttackIndexes(
+            (start.attackSchedule || []).flatMap((_, index) =>
+              Math.random() < 0.35 ? [index] : [],
+            ),
+          )
+        }
         const play = await apiRequest(`/rounds/${roundId}/play`, { method: 'POST', body: {} })
         if (!current) return
         setPlayData(play)
@@ -55,6 +140,12 @@ export default function RoundPlay() {
         setRoundPoints(play.progress?.pointsEarned || 0)
         setQuestion(play.currentQuestion || null)
         setTurn(play.cardTurn ?? null)
+        setCardRisk({
+          level: play.cardRiskLevel || 'Warm-up',
+          multiplier: play.cardRiskMultiplier || 1,
+        })
+        const cardReadyAt = Date.parse(play.cardPickAvailableAt ?? '')
+        setCardPickAvailableAt(Number.isFinite(cardReadyAt) ? cardReadyAt : 0)
         const initialGrid = play.currentQuestion?.questionData?.grid || []
         setGrid(initialGrid.map((row) => [...row]))
         setGivenGrid(initialGrid.map((row) => [...row]))
@@ -65,6 +156,7 @@ export default function RoundPlay() {
           setTurtleCooldownUntil(cooldownTimestamp)
         }
         setBalloon(play.balloon || null)
+        setSwitchAvailableAt(play.balloon?.switchAvailableAt ?? null)
         try {
           const team = await apiRequest('/teams/me')
           if (current) setTeamPoints(team.team.points)
@@ -74,7 +166,10 @@ export default function RoundPlay() {
         setLoading(false)
         if (play.balloon === null && start.round.gameConfig?.gameType === 'balloon_burst') {
           const dealt = await apiRequest(`/rounds/${roundId}/balloon`, { method: 'POST', body: {} })
-          if (current) setBalloon(dealt.balloon)
+          if (current) {
+            setBalloon(dealt.balloon)
+            setSwitchAvailableAt(dealt.switchAvailableAt)
+          }
         }
       } catch (e) {
         if (current) { setError(e.message); setLoading(false) }
@@ -83,6 +178,53 @@ export default function RoundPlay() {
     initialize()
     return () => { current = false }
   }, [roundId])
+
+  useEffect(() => {
+    if (startData?.attack?.attackType !== 'blackout') return undefined
+
+    let active = true
+    async function loadBlackoutImages() {
+      try {
+        const response = await fetch('/blackout/images.json')
+        if (!response.ok) {
+          throw new Error(`Image list request failed (${response.status})`)
+        }
+
+        const imageNames = await response.json()
+        if (
+          !Array.isArray(imageNames) ||
+          imageNames.some((name) => typeof name !== 'string' || !BLACKOUT_IMAGE_NAME.test(name))
+        ) {
+          throw new Error('The blackout image list contains an invalid filename')
+        }
+
+        if (active) setBlackoutImages([...new Set(imageNames)])
+      } catch (loadError) {
+        console.error('Unable to load blackout images:', loadError)
+        if (active) notifyError('Blackout artwork could not be loaded.')
+      }
+    }
+
+    loadBlackoutImages()
+    return () => {
+      active = false
+    }
+  }, [startData?.attack?.attackType])
+
+  useEffect(() => {
+    if (
+      !balloon &&
+      (!cardPickAvailableAt || cardPickAvailableAt <= Date.now())
+    ) return
+    const timer = window.setInterval(() => {
+      const now = Date.now()
+      setCooldownNow(now)
+      if (!balloon && now >= cardPickAvailableAt) {
+        window.clearInterval(timer)
+      }
+    }, 100)
+    return () => window.clearInterval(timer)
+  }, [balloon, cardPickAvailableAt])
 
   useEffect(() => {
     if (!turtleCooldownUntil) return
@@ -144,7 +286,6 @@ export default function RoundPlay() {
     if (!question || submitting) return
     if (question.questionType === 'turtle_family' && turtleCooldownRemaining > 0) return
     setSubmitting(true)
-    setFeedback('')
     try {
       const result = await apiRequest(`/rounds/${roundId}/answer`, {
         method: 'POST',
@@ -152,14 +293,18 @@ export default function RoundPlay() {
       })
       if (result.cooldownActive) {
         setTurtleCooldownUntil(Date.parse(result.cooldownUntil))
-        setFeedback(`Please wait ${result.cooldownSecondsRemaining} seconds before trying again.`)
+        notifyRound(`Please wait ${result.cooldownSecondsRemaining} seconds before trying again.`, 'warning')
         return
       }
       setPenalty((value) => result.totalPenaltySeconds ?? value)
       if (result.correct) {
-        setFeedback(`Correct — +${result.pointsAwarded} points`)
         setRoundPoints((value) => value + result.pointsAwarded)
         setTeamPoints(result.teamPoints)
+        notifyPointResult(
+          'Correct answer',
+          result.pointsAwarded,
+          result.progress?.pointsEarned ?? roundPoints + result.pointsAwarded,
+        )
         if (question.questionType === 'turtle_family') {
           setHistory((items) => [...items, { title: question.questionData.title, answer: submittedAnswer }])
         }
@@ -174,7 +319,6 @@ export default function RoundPlay() {
             setGivenGrid(nextGrid.map((row) => [...row]))
             setSelectedCell(null)
           }
-          setTimeout(() => setFeedback(''), 1200)
         }
       } else {
         if (question.questionType === 'turtle_family' && result.cooldownUntil) {
@@ -182,15 +326,23 @@ export default function RoundPlay() {
         }
         if (result.pointsDeducted !== undefined) {
           setTeamPoints(result.teamPoints)
-          setRoundPoints((value) => Math.max(0, value - result.pointsDeducted))
+          const nextRoundPoints = Math.max(0, roundPoints - result.pointsDeducted)
+          setRoundPoints(nextRoundPoints)
+          notifyPointResult(
+            question.questionType === 'turtle_family'
+              ? `Wrong answer · wait ${result.cooldownSecondsRemaining}s`
+              : 'Wrong answer',
+            -result.pointsDeducted,
+            nextRoundPoints,
+          )
+        } else if (result.penaltyApplied) {
+          notifyRound(
+            `Wrong answer — ${result.penaltyApplied}s time penalty`,
+            'warning',
+          )
+        } else {
+          notifyRound('Wrong answer — try again', 'error')
         }
-        setFeedback(question.questionType === 'turtle_family'
-          ? `Wrong — ${result.pointsDeducted} points deducted. Wait ${result.cooldownSecondsRemaining} seconds before trying again.`
-          : result.penaltyApplied
-            ? `Wrong — ${result.penaltyApplied}s time penalty`
-            : result.pointsDeducted
-              ? `Wrong — ${result.pointsDeducted} points deducted`
-              : 'Wrong answer — try again')
       }
     } catch (e) {
       notifyError(e.message)
@@ -200,7 +352,7 @@ export default function RoundPlay() {
   }
 
   async function pickCard(cardIndex) {
-    if (cards || submitting) return
+    if (cards || submitting || Date.now() < cardPickAvailableAt) return
     setSubmitting(true)
     try {
       const result = await apiRequest(`/rounds/${roundId}/card`, {
@@ -208,10 +360,26 @@ export default function RoundPlay() {
         body: { cardIndex, turn },
       })
       setCards(result.cards)
+      setRevealedCardValues(result.cardValues)
+      setRevealedRisk({
+        level: result.riskLevel,
+        multiplier: result.riskMultiplier,
+      })
+      setNoPayoutHand(result.noPayoutHand === true)
+      setCardRisk({
+        level: result.nextRiskLevel,
+        multiplier: result.nextRiskMultiplier,
+      })
       setRoundPoints(result.roundPointsEarned)
       setTeamPoints(result.teamPoints)
       setTurn(result.nextTurn)
-      setFeedback(`You picked ${result.picked} · points change ${result.pointsChange >= 0 ? '+' : ''}${result.pointsChange}`)
+      const nextPickAt = Date.parse(result.cardPickAvailableAt ?? '')
+      setCardPickAvailableAt(Number.isFinite(nextPickAt) ? nextPickAt : 0)
+      notifyPointResult(
+        result.noPayoutHand ? 'Dead hand' : `Picked ${result.picked}`,
+        result.pointsChange,
+        result.roundPointsEarned,
+      )
     } catch (e) {
       notifyError(e.message)
     } finally {
@@ -220,12 +388,18 @@ export default function RoundPlay() {
   }
 
   function nextCardTurn() {
+    if (Date.now() < cardPickAvailableAt) return
     setCards(null)
-    setFeedback('')
+    setRevealedCardValues(null)
+    setRevealedRisk(null)
+    setNoPayoutHand(false)
   }
 
   async function nextBalloon() {
-    if (submitting) return
+    if (
+      submitting ||
+      (switchAvailableAt && Date.now() < switchAvailableAt)
+    ) return
     setSubmitting(true)
     try {
       const result = await apiRequest(`/rounds/${roundId}/balloon`, {
@@ -235,13 +409,29 @@ export default function RoundPlay() {
       setRoundPoints(result.roundPointsEarned)
       setTeamPoints(result.teamPoints)
       setBalloon(result.balloon)
+      setSwitchAvailableAt(result.switchAvailableAt)
       setClicks(0)
-      setFeedback(result.burst ? 'Balloon burst — no points banked' : `Banked ${result.pointsBanked} points`)
+      lastBalloonClickAt.current = 0
+      setClickReadyAt(0)
+      notifyPointResult(
+        result.burst ? 'Balloon burst' : 'Balloon',
+        result.pointsBanked,
+        result.roundPointsEarned,
+      )
     } catch (e) {
       notifyError(e.message)
     } finally {
       setSubmitting(false)
     }
+  }
+
+  function pumpBalloon() {
+    const now = Date.now()
+    if (bursting || now - lastBalloonClickAt.current < 1000) return
+
+    lastBalloonClickAt.current = now
+    setClickReadyAt(now + 1000)
+    setClicks((value) => value + 1)
   }
 
   // Question data holds the chapter as text, e.g. "Chapter 2 - The Hidden Map".
@@ -250,6 +440,26 @@ export default function RoundPlay() {
   // The balloon bursts on its colour's burst click, never by itself.
   const burstClicks = startData?.round?.gameConfig?.balloonTypes?.[balloon?.color]?.burstClicks
   const bursting = Number.isFinite(burstClicks) && clicks >= burstClicks
+  const clickCooldownRemaining = Math.max(
+    0,
+    Math.ceil((clickReadyAt - cooldownNow) / 1000),
+  )
+  const switchCooldownRemaining = switchAvailableAt
+    ? Math.max(0, Math.ceil((switchAvailableAt - cooldownNow) / 1000))
+    : 0
+  const cardCooldownRemaining = Math.max(
+    0,
+    Math.ceil((cardPickAvailableAt - cooldownNow) / 1000),
+  )
+  const cardCooldownProgress = Math.max(
+    0,
+    Math.min(
+      100,
+      ((CARD_PICK_COOLDOWN_MS - (cardPickAvailableAt - cooldownNow)) /
+        CARD_PICK_COOLDOWN_MS) *
+        100,
+    ),
+  )
   const roundName = startData?.round?.roundName || playData?.roundName || 'Round'
   const roundNumber = startData?.round?.roundNumber || 1
   const gameType = startData?.round?.gameConfig?.gameType
@@ -261,11 +471,15 @@ export default function RoundPlay() {
     )
     : -1
   const effectOn = activeAttackIndex !== -1
+  const showDummySite =
+    attackType === 'blur' &&
+    effectOn &&
+    dummySiteAttackIndexes.includes(activeAttackIndex)
   const attackEffect = attackType === 'blur'
     ? `attack-blur${effectOn ? ' attack-blur--active' : ''}`
     : attackType === 'screen_shake' && effectOn ? 'animate-pulse' : ''
-  const blackoutImage = attackType === 'blackout' && effectOn
-    ? `/blackout/blackout-${String((activeAttackIndex % 5) + 1).padStart(2, '0')}.svg`
+  const blackoutImage = attackType === 'blackout' && effectOn && blackoutImages.length
+    ? `/blackout/${blackoutImages[activeAttackIndex % blackoutImages.length]}`
     : null
 
   const multipleSubmit = attackType === 'multiple_submit'
@@ -290,12 +504,34 @@ export default function RoundPlay() {
   )
   const showDecoys = !decoyDelay || decoysVisibleQuestionCode === question?.questionCode
   const submitButtons = useMemo(() => Array.from({ length: buttonCount }, (_, i) => i), [buttonCount])
+  const configuredCardValues = startData?.round?.gameConfig?.cardValues ?? {}
+  const possibleCardValues = Object.fromEntries(
+    Object.entries(configuredCardValues).map(([card, value]) => [
+      card,
+      value * cardRisk.multiplier,
+    ]),
+  )
+  const formatCardValue = (value) => `${value > 0 ? '+' : ''}${value}`
+  const guaranteedCatTurns = startData?.round?.gameConfig?.guaranteedCatTurns ?? 0
+  const guaranteedOpening = (turn ?? 0) < guaranteedCatTurns
+  const possibleOutcomes = guaranteedOpening
+    ? `cat: ${formatCardValue(possibleCardValues.cat ?? 0)} · Opening turns are guaranteed cats.`
+    : `${Object.entries(possibleCardValues)
+      .map(([card, value]) => `${card}: ${formatCardValue(value)}`)
+      .join(' · ')} · Any hand could pay out nothing.`
 
   if (loading) return <LoadingState message="Preparing the round…" />
   if (error) return <ErrorState message={error} />
 
   return (
-    <RoundShell roundName={roundName} roundNumber={roundNumber} timer={formatTime(remaining)} points={teamPoints} attackEffect={attackEffect}>
+    <RoundShell
+      roundName={roundName}
+      roundNumber={roundNumber}
+      timer={formatTime(remaining)}
+      points={teamPoints}
+      attackEffect={attackEffect}
+      overlay={showDummySite ? <JapaneseDummySite /> : null}
+    >
       {attackType === 'time_penalty' && question?.isPenaltyQuestion && (
         <div className="mb-4 rounded-lg border border-red-400/30 bg-red-950/40 px-4 py-3 text-sm text-red-200">
           Time Penalty: a wrong answer on this question will remove seconds from the round.
@@ -304,32 +540,96 @@ export default function RoundPlay() {
 
       {gameType === 'card_gamble' && (
         <section className="mx-auto max-w-3xl text-center">
+          {!cards && (
+            <div
+              aria-live="polite"
+              className={`card-risk mb-6 rounded-lg border px-4 py-3 ${
+                cardRisk.multiplier >= 5
+                  ? 'card-risk--extreme border-red-400/40 bg-red-950/30'
+                  : cardRisk.multiplier >= 3
+                    ? 'border-orange-300/30 bg-orange-950/20'
+                    : 'border-[#d7ad52]/25 bg-[#10211d]'
+              }`}
+            >
+              <p className="font-bold tracking-wide">
+                {cardRisk.level} · ×{cardRisk.multiplier} stakes
+              </p>
+              <p className="mt-1 text-sm text-[#a7afa3]">
+                {possibleOutcomes}
+              </p>
+            </div>
+          )}
+          {cardCooldownRemaining > 0 && (
+            <div className="mx-auto mb-5 max-w-sm" role="status">
+              <p className="mb-2 text-sm text-[#a7afa3]">
+                Next pick in {cardCooldownRemaining}s
+              </p>
+              <div className="h-1.5 overflow-hidden rounded-full bg-[#d7ad52]/15">
+                <div
+                  className="h-full rounded-full bg-[#d7ad52] transition-[width] duration-100"
+                  style={{ width: `${cardCooldownProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
           {!cards ? (
             <>
               <h2 className="mb-7 text-2xl font-semibold">Pick a card</h2>
               <div className="grid grid-cols-3 gap-3 md:gap-6">
                 {[0,1,2].map((index) => (
-                  <button key={index} disabled={submitting} onClick={() => pickCard(index)} className="aspect-[4/5] rounded-xl border-2 border-[#d7ad52]/50 bg-[#10211d] text-4xl text-[#d7ad52] shadow-lg transition hover:-translate-y-1 hover:border-[#f2cf79]">✣</button>
+                  <button key={index} disabled={submitting || cardCooldownRemaining > 0} onClick={() => pickCard(index)} className={`aspect-[4/5] rounded-xl border-2 border-[#d7ad52]/50 bg-[#10211d] text-4xl text-[#d7ad52] shadow-lg transition hover:-translate-y-1 hover:border-[#f2cf79] disabled:cursor-not-allowed disabled:opacity-50 ${cardRisk.multiplier >= 3 ? 'card-stress' : ''}`}>✣</button>
                 ))}
               </div>
             </>
           ) : (
             <>
+              <p className={`mb-4 text-sm font-bold ${noPayoutHand ? 'text-red-300' : 'text-[#f2cf79]'}`} role="status">
+                {noPayoutHand
+                  ? 'Dead hand — every card paid out 0 points.'
+                  : `${revealedRisk?.level} · ×${revealedRisk?.multiplier} stakes`}
+              </p>
               <div className="mb-4 flex justify-center gap-3 md:gap-6">
-                {cards.map((card, index) => (
-                  <div key={index} className={`w-32 rounded-xl border p-4 text-center md:w-40 ${card === 'cat' ? 'border-green-300 bg-[#e9f3dd] text-[#17251b]' : card === 'lion' ? 'border-red-300 bg-[#f3ded7] text-[#2c1a16]' : 'border-slate-300 bg-[#d9dde0] text-[#1f2421]'}`}>
-                    <div className="text-4xl">{card === 'cat' ? '🐱' : card === 'lion' ? '🦁' : '🪨'}</div>
-                    <b className="mt-2 block capitalize">{card}</b><b>{card === 'cat' ? '+5' : card === 'lion' ? '-5' : '0'}</b>
-                  </div>
-                ))}
+                {cards.map((card, index) => {
+                  const cardValue = revealedCardValues?.[card] ?? 0
+                  return (
+                    <div
+                      key={index}
+                      className="card-reveal h-40 w-32 md:h-48 md:w-40"
+                      role="img"
+                      aria-label={`${card} card, ${formatCardValue(cardValue)} points`}
+                    >
+                      <div
+                        aria-hidden="true"
+                        className="card-reveal__inner"
+                        style={{ animationDelay: `${index * 140}ms` }}
+                      >
+                        <div className="card-reveal__face card-reveal__back">✣</div>
+                        <div className={`card-reveal__face card-reveal__front border ${card === 'cat' ? 'border-green-300 bg-[#e9f3dd] text-[#17251b]' : card === 'lion' ? 'border-red-300 bg-[#f3ded7] text-[#2c1a16]' : 'border-slate-300 bg-[#d9dde0] text-[#1f2421]'}`}>
+                          <div className="text-4xl">{card === 'cat' ? '🐱' : card === 'lion' ? '🦁' : '🪨'}</div>
+                          <b className="mt-2 capitalize">{card}</b>
+                          <b>{formatCardValue(cardValue)}</b>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
-              <p className="mb-5 text-sm">{feedback}</p>
             </>
           )}
           <div className="mt-7 flex flex-wrap items-center justify-end gap-3">
             <span className="mr-auto text-sm text-[#a7afa3]">Turn: {turn ?? 0} · Round gain: {roundPoints}</span>
-            {cards && <button onClick={nextCardTurn} className="rounded-md bg-[#d7ad52] px-5 py-2 font-bold text-[#081311]">Next Turn →</button>}
-            <button onClick={() => setConfirmStop(true)} className="rounded-md border border-[#d7ad52]/40 px-5 py-2 text-sm hover:bg-[#d7ad52]/10">Stop / Keep My Points</button>
+            {cards && (
+              <button
+                disabled={submitting || cardCooldownRemaining > 0}
+                onClick={nextCardTurn}
+                className="rounded-md bg-[#d7ad52] px-5 py-2 font-bold text-[#081311] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {cardCooldownRemaining > 0
+                  ? `Next turn in ${cardCooldownRemaining}s`
+                  : 'Next Turn →'}
+              </button>
+            )}
+            <button disabled={submitting || completeStarted} onClick={() => setConfirmStop(true)} className="rounded-md border border-[#d7ad52]/40 px-5 py-2 text-sm hover:bg-[#d7ad52]/10 disabled:cursor-not-allowed disabled:opacity-50">Stop / Keep My Points</button>
           </div>
         </section>
       )}
@@ -437,7 +737,6 @@ export default function RoundPlay() {
             </div>
           )}
 
-          {feedback && <p className="mt-5 text-center text-sm font-semibold text-[#f2cf79]" role="status">{feedback}</p>}
         </section>
       )}
 
@@ -445,8 +744,8 @@ export default function RoundPlay() {
         <section className="mx-auto max-w-xl text-center">
           <button
             type="button"
-            disabled={bursting}
-            onClick={() => setClicks((value) => value + 1)}
+            disabled={bursting || clickCooldownRemaining > 0}
+            onClick={pumpBalloon}
             className="mx-auto block"
           >
             <img
@@ -457,13 +756,20 @@ export default function RoundPlay() {
               style={bursting ? undefined : { transform: `scale(${Math.min(1 + clicks * 0.03, 1.4)})` }}
             />
           </button>
+          <p className="mt-2 text-sm text-[#a7afa3]" role="status">
+            {clickCooldownRemaining > 0
+              ? `Next click in ${clickCooldownRemaining}s`
+              : 'One click per second'}
+          </p>
           <p className="mt-6 text-sm text-[#a7afa3]">Round points: {roundPoints}</p>
-          {(bursting || feedback) && (
+          {bursting && (
             <p className="mt-2 text-sm text-[#f2cf79]">
-              {bursting ? 'The balloon burst! Press Next to continue.' : feedback}
+              The balloon burst. Wait for the countdown before switching.
             </p>
           )}
-          <button disabled={submitting} onClick={nextBalloon} className="mt-5 rounded-md bg-[#d7ad52] px-8 py-3 font-bold text-[#081311]">Next →</button>
+          <button disabled={submitting || switchCooldownRemaining > 0} onClick={nextBalloon} className="mt-5 rounded-md bg-[#d7ad52] px-8 py-3 font-bold text-[#081311] disabled:cursor-not-allowed disabled:opacity-50">
+            {switchCooldownRemaining > 0 ? `Next balloon in ${switchCooldownRemaining}s` : 'Next →'}
+          </button>
         </section>
       )}
 
@@ -478,6 +784,18 @@ export default function RoundPlay() {
             />
           )}
         </div>
+      )}
+      {gameType === 'card_gamble' && (
+        <ConfirmationDialog
+          open={confirmStop}
+          title="Stop and keep your points?"
+          description={`End this round now and keep your ${roundPoints} round points?`}
+          confirmLabel="Stop and keep points"
+          cancelLabel="Continue playing"
+          pending={completeStarted}
+          onCancel={() => setConfirmStop(false)}
+          onConfirm={finishRound}
+        />
       )}
     </RoundShell>
   )

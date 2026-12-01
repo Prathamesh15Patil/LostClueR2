@@ -11,7 +11,7 @@ export default function Leaderboard() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    Promise.all([apiRequest('/leaderboard'), apiRequest('/teams/me').then(() => apiRequest('/leaderboard/me'))])
+    Promise.all([apiRequest('/leaderboard'), apiRequest('/leaderboard/me')])
       .then(([leaderboard, mine]) => { setRows(leaderboard); setMe(mine) })
       .catch((e) => setError(e.message))
   }, [])
@@ -31,7 +31,14 @@ export default function Leaderboard() {
             <thead><tr className="border-b border-[#d7ad52]/15 text-xs uppercase tracking-wider text-[#a7afa3]"><th className="p-4">Rank</th><th className="p-4">Team</th><th className="p-4 text-right">Points</th></tr></thead>
             <tbody>{rows.map((row) => (
               <tr key={`${row.rank}-${row.teamName}`} className={`border-b border-[#d7ad52]/10 ${me?.teamName === row.teamName ? 'bg-[#d7ad52]/10' : ''}`}>
-                <td className="p-4 font-bold text-[#f2cf79]">{row.rank}</td><td className="p-4">{row.teamName}</td><td className="p-4 text-right font-semibold">{row.points}</td>
+                <td className="p-4 font-bold text-[#f2cf79]">{row.rank}</td>
+                <td className="p-4">{row.teamName}</td>
+                <td
+                  aria-label={me?.teamName === row.teamName ? `Your points: ${me.points}` : 'Points hidden'}
+                  className="p-4 text-right font-semibold text-[#f2cf79]"
+                >
+                  {me?.teamName === row.teamName ? me.points : '?'}
+                </td>
               </tr>
             ))}</tbody>
           </table>

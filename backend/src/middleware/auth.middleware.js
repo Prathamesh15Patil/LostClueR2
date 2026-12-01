@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import { rateLimit } from "express-rate-limit";
+import Team from "../models/team.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
@@ -17,7 +18,8 @@ const teamLoginLimiter = rateLimit({
       ),
 });
 
-export const verifyJWT = (req, res, next) => {
+export const verifyJWT = async (req, res, next) => {
+  let decoded;
   try {
     const token = req.cookies?.token;
 
@@ -25,19 +27,35 @@ export const verifyJWT = (req, res, next) => {
       throw new ApiError(401, "Unauthorized");
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    req.team = {
-      _id: decoded.teamId,
-    };
-
-    next();
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
   } catch (error) {
-    next(
+    return next(
       error instanceof ApiError
         ? error
         : new ApiError(401, "Invalid or expired token"),
     );
+  }
+
+  try {
+    const team = await Team.findById(decoded.teamId).select("isDisqualified");
+    if (!team) {
+      throw new ApiError(401, "Team session is no longer valid");
+    }
+
+    const requestPath = req.originalUrl.split("?")[0];
+    const allowedForDisqualifiedTeam =
+      (req.method === "GET" && requestPath.endsWith("/teams/me")) ||
+      (req.method === "POST" &&
+        (requestPath.endsWith("/teams/logout") ||
+          requestPath.endsWith("/teams/fullscreen-exit")));
+    if (team.isDisqualified && !allowedForDisqualifiedTeam) {
+      throw new ApiError(403, "This team has been disqualified");
+    }
+
+    req.team = { _id: team._id };
+    return next();
+  } catch (error) {
+    return next(error);
   }
 };
 

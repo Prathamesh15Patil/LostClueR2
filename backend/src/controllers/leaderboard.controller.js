@@ -3,7 +3,7 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
-const getLeaderboard = asyncHandler(async (req, res) => {
+const getRankedTeams = async () => {
   const teams = await Team.find().sort({ points: -1 });
 
   if (!teams || teams.length === 0) {
@@ -13,7 +13,7 @@ const getLeaderboard = asyncHandler(async (req, res) => {
   let previousPoints = null;
   let rank = 0;
 
-  const leaderboard = teams.map((team, index) => {
+  return teams.map((team, index) => {
     if (team.points !== previousPoints) {
       rank = index + 1;
       previousPoints = team.points;
@@ -25,6 +25,23 @@ const getLeaderboard = asyncHandler(async (req, res) => {
       points: team.points,
     };
   });
+};
+
+const getLeaderboard = asyncHandler(async (_req, res) => {
+  const leaderboard = (await getRankedTeams()).map(({ rank, teamName }) => ({
+    rank,
+    teamName,
+  }));
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, leaderboard, "Leaderboard fetched successfully"),
+    );
+});
+
+const getAdminLeaderboard = asyncHandler(async (_req, res) => {
+  const leaderboard = await getRankedTeams();
 
   return res
     .status(200)
@@ -57,4 +74,4 @@ const getMyRank = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, data, "Rank fetched successfully"));
 });
 
-export { getLeaderboard, getMyRank };
+export { getAdminLeaderboard, getLeaderboard, getMyRank };
