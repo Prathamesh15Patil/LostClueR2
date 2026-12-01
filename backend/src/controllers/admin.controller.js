@@ -5,6 +5,7 @@ import RoundProgress from "../models/roundProgress.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { sendAccessCodeEmail } from "../utils/mailer.js";
 
 const getAdminJwtSecret = () => {
   if (!process.env.ADMIN_JWT_SECRET) {
@@ -199,7 +200,7 @@ const generateAccessCode = asyncHandler(async (req, res) => {
 });
 
 const registerTeam = asyncHandler(async (req, res) => {
-  const { previewToken } = req.body ?? {};
+  const { previewToken, sendEmail } = req.body ?? {};
   if (typeof previewToken !== "string" || !previewToken) {
     throw new ApiError(400, "A valid preview token is required.");
   }
@@ -246,6 +247,23 @@ const registerTeam = asyncHandler(async (req, res) => {
     throw error;
   }
 
+  // The team stays registered even if the email cannot be sent.
+  let emailSent = null;
+  if (sendEmail === true) {
+    try {
+      await sendAccessCodeEmail({
+        to: team.leaderEmail,
+        leaderName: team.leaderName,
+        teamName: team.teamName,
+        accessCode: preview.accessCode,
+      });
+      emailSent = true;
+    } catch (error) {
+      console.error("Failed to send access code email:", error.message);
+      emailSent = false;
+    }
+  }
+
   return res.status(201).json(
     new ApiResponse(
       201,
@@ -254,6 +272,7 @@ const registerTeam = asyncHandler(async (req, res) => {
           teamId: team.teamName,
           teamName: team.teamName,
         },
+        emailSent,
       },
       "Team registered successfully.",
     ),

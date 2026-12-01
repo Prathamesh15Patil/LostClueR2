@@ -8,6 +8,7 @@ export default function AdminCreateTeam() {
   const [preview, setPreview] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [sendEmail, setSendEmail] = useState(true)
 
   function update(field, value) { setForm((current) => ({ ...current, [field]: value })) }
 
@@ -22,8 +23,8 @@ export default function AdminCreateTeam() {
   async function register() {
     setLoading(true); setError('')
     try {
-      await apiRequest('/admin/register', { method: 'POST', body: { previewToken: preview.previewToken } })
-      setPreview((current) => ({ ...current, registered: true }))
+      const result = await apiRequest('/admin/register', { method: 'POST', body: { previewToken: preview.previewToken, sendEmail } })
+      setPreview((current) => ({ ...current, registered: true, emailSent: result.emailSent }))
     } catch (e) { setError(e.message) } finally { setLoading(false) }
   }
 
@@ -66,9 +67,9 @@ export default function AdminCreateTeam() {
             {preview && (
               <section className="rounded-xl border border-[#d7ad52]/20 bg-[#10211d] p-5">
                 {preview.registered ? (
-                  <><div className="text-4xl">✓</div><h2 className="mt-3 text-xl font-semibold">Team registered</h2><p className="mt-2 text-sm text-[#a7afa3]">{preview.teamName}</p></>
+                  <><div className="text-4xl">✓</div><h2 className="mt-3 text-xl font-semibold">Team registered</h2><p className="mt-2 text-sm text-[#a7afa3]">{preview.teamName}</p><p className="mt-4 text-center text-2xl font-bold tracking-[.25em] text-[#f2cf79]">{preview.accessCode}</p>{preview.emailSent === true && <p className="mt-3 text-sm text-green-300">Email sent to {preview.leaderEmail}</p>}{preview.emailSent === false && <p role="alert" className="mt-3 text-sm text-[#f0a29b]">Email could not be sent. Share the code above manually.</p>}</>
                 ) : (
-                  <><span className="text-xs font-bold text-[#d7ad52]">CONFIRM TEAM</span><h2 className="mt-2 text-xl font-semibold">{preview.teamName}</h2><p className="mt-3 text-sm text-[#a7afa3]">{preview.leaderName}<br />{preview.leaderEmail}</p><div className="mt-5 rounded-lg border border-[#d7ad52]/30 p-4 text-center"><span className="text-xs text-[#a7afa3]">6-digit access code</span><strong className="mt-1 block text-3xl tracking-[.25em] text-[#f2cf79]">{preview.accessCode}</strong></div><button disabled={loading} onClick={register} className="mt-5 w-full rounded-md bg-[#d7ad52] px-5 py-3 font-bold text-[#081311]">Confirm and register</button></>
+                  <><span className="text-xs font-bold text-[#d7ad52]">CONFIRM TEAM</span><h2 className="mt-2 text-xl font-semibold">{preview.teamName}</h2><p className="mt-3 text-sm text-[#a7afa3]">{preview.leaderName}<br />{preview.leaderEmail}</p><div className="mt-5 rounded-lg border border-[#d7ad52]/30 p-4 text-center"><span className="text-xs text-[#a7afa3]">6-digit access code</span><strong className="mt-1 block text-3xl tracking-[.25em] text-[#f2cf79]">{preview.accessCode}</strong></div><label className="mt-5 flex items-center gap-2 text-sm"><input type="checkbox" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} />Email team name and access code to the leader</label><button disabled={loading} onClick={register} className="mt-4 w-full rounded-md bg-[#d7ad52] px-5 py-3 font-bold text-[#081311]">Confirm and register</button></>
                 )}
               </section>
             )}
