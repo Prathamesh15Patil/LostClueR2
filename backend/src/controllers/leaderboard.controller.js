@@ -6,10 +6,6 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 const getRankedTeams = async () => {
   const teams = await Team.find().sort({ points: -1 });
 
-  if (!teams || teams.length === 0) {
-    throw new ApiError(404, "No teams found for the leaderboard");
-  }
-
   let previousPoints = null;
   let rank = 0;
 

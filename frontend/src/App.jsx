@@ -18,7 +18,7 @@ import './App.css'
 function AdminGuard({ children }) {
   const [allowed, setAllowed] = useState(null)
   useEffect(() => {
-    apiRequest('/admin/')
+    apiRequest('/admin/session')
       .then(() => setAllowed(true))
       .catch(() => setAllowed(false))
   }, [])
