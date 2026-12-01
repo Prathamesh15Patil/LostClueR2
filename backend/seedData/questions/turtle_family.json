@@ -9,7 +9,7 @@
       "options": { "A": "16 and 10", "B": "17 and 9", "C": "18 and 8", "D": "19 and 7" }
     },
     "answerKey": "B",
-    "points": 10,
+    "points": 5,
     "isActive": true
   },
   {
@@ -22,7 +22,7 @@
       "options": { "A": "37", "B": "38", "C": "39", "D": "40" }
     },
     "answerKey": "C",
-    "points": 10,
+    "points": 5,
     "isActive": true
   },
   {
@@ -35,7 +35,7 @@
       "options": { "A": "Niece", "B": "Aunt", "C": "Cousin", "D": "Sister" }
     },
     "answerKey": "C",
-    "points": 10,
+    "points": 5,
     "isActive": true
   },
   {
@@ -48,7 +48,7 @@
       "options": { "A": "25 April", "B": "26 April", "C": "27 April", "D": "28 April" }
     },
     "answerKey": "B",
-    "points": 10,
+    "points": 5,
     "isActive": true
   },
   {
@@ -61,7 +61,7 @@
       "options": { "A": "5 km North", "B": "5 km South", "C": "3 km East", "D": "3 km West" }
     },
     "answerKey": "A",
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -74,7 +74,7 @@
       "options": { "A": "148", "B": "156", "C": "158", "D": "160" }
     },
     "answerKey": "C",
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -87,7 +87,7 @@
       "options": { "A": "12:45 PM", "B": "1:15 PM", "C": "1:45 PM", "D": "2:15 PM" }
     },
     "answerKey": "C",
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -100,7 +100,7 @@
       "options": { "A": "18 litres", "B": "20 litres", "C": "22 litres", "D": "24 litres" }
     },
     "answerKey": "D",
-    "points": 15,
+    "points": 5,
     "isActive": true
   },
   {
@@ -113,7 +113,7 @@
       "options": { "A": "Chest A", "B": "Chest B", "C": "Chest C", "D": "Cannot be determined" }
     },
     "answerKey": "C",
-    "points": 20,
+    "points": 5,
     "isActive": true
   },
   {
@@ -126,7 +126,7 @@
       "options": { "A": "983", "B": "938", "C": "893", "D": "839" }
     },
     "answerKey": "A",
-    "points": 20,
+    "points": 5,
     "isActive": true
   }
 ]

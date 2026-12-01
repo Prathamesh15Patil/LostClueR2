@@ -48,7 +48,7 @@ export default function ConfirmationDialog({
             {cancelLabel}
           </button>
           <button
-            className="rounded-md bg-[#d7ad52] px-4 py-2 text-sm font-bold text-[#081311] disabled:cursor-wait disabled:opacity-50"
+            className="rounded-md bg-[#d75452] px-4 py-2 text-sm font-bold text-[#081311] disabled:cursor-wait disabled:opacity-50"
             disabled={pending}
             onClick={onConfirm}
             type="button"

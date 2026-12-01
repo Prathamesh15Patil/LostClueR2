@@ -49,6 +49,10 @@ const gameRoundSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Attack",
     },
+    attackFrequencyRolls: {
+      type: mongoose.Schema.Types.Mixed,
+      default: () => ({}),
+    },
     // defenceEnabled: {
     //   type: Boolean,
     //   default: false,

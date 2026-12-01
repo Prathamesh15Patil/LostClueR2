@@ -28,7 +28,11 @@ export default function RoundPlay() {
   const [teamPoints, setTeamPoints] = useState(0)
   const [history, setHistory] = useState([])
   const [grid, setGrid] = useState([])
+  const [givenGrid, setGivenGrid] = useState([])
   const [selectedCell, setSelectedCell] = useState(null)
+  const [failedBlackoutImages, setFailedBlackoutImages] = useState(() => new Set())
+  const [turtleCooldownUntil, setTurtleCooldownUntil] = useState(null)
+  const [turtleCooldownRemaining, setTurtleCooldownRemaining] = useState(0)
   const [balloon, setBalloon] = useState(null)
   const [clicks, setClicks] = useState(0)
   const [submitting, setSubmitting] = useState(false)
@@ -51,7 +55,15 @@ export default function RoundPlay() {
         setRoundPoints(play.progress?.pointsEarned || 0)
         setQuestion(play.currentQuestion || null)
         setTurn(play.cardTurn ?? null)
-        setGrid(play.currentQuestion?.questionData?.grid?.map((row) => [...row]) || [])
+        const initialGrid = play.currentQuestion?.questionData?.grid || []
+        setGrid(initialGrid.map((row) => [...row]))
+        setGivenGrid(initialGrid.map((row) => [...row]))
+        const cooldownTimestamp = Date.parse(
+          play.progress?.turtleAnswerCooldownUntil ?? '',
+        )
+        if (Number.isFinite(cooldownTimestamp) && cooldownTimestamp > Date.now()) {
+          setTurtleCooldownUntil(cooldownTimestamp)
+        }
         setBalloon(play.balloon || null)
         try {
           const team = await apiRequest('/teams/me')
@@ -71,6 +83,23 @@ export default function RoundPlay() {
     initialize()
     return () => { current = false }
   }, [roundId])
+
+  useEffect(() => {
+    if (!turtleCooldownUntil) return
+
+    const updateCooldown = () => {
+      const secondsRemaining = Math.max(
+        0,
+        Math.ceil((turtleCooldownUntil - Date.now()) / 1000),
+      )
+      setTurtleCooldownRemaining(secondsRemaining)
+      if (secondsRemaining === 0) setTurtleCooldownUntil(null)
+    }
+
+    updateCooldown()
+    const timer = window.setInterval(updateCooldown, 250)
+    return () => window.clearInterval(timer)
+  }, [turtleCooldownUntil])
 
   useEffect(() => {
     if (!playData) return
@@ -113,6 +142,7 @@ export default function RoundPlay() {
 
   async function submitAnswer(submittedAnswer) {
     if (!question || submitting) return
+    if (question.questionType === 'turtle_family' && turtleCooldownRemaining > 0) return
     setSubmitting(true)
     setFeedback('')
     try {
@@ -120,6 +150,11 @@ export default function RoundPlay() {
         method: 'POST',
         body: { questionCode: question.questionCode, answer: submittedAnswer },
       })
+      if (result.cooldownActive) {
+        setTurtleCooldownUntil(Date.parse(result.cooldownUntil))
+        setFeedback(`Please wait ${result.cooldownSecondsRemaining} seconds before trying again.`)
+        return
+      }
       setPenalty((value) => result.totalPenaltySeconds ?? value)
       if (result.correct) {
         setFeedback(`Correct — +${result.pointsAwarded} points`)
@@ -133,21 +168,29 @@ export default function RoundPlay() {
         } else {
           setQuestion(result.nextQuestion)
           setAnswer('')
-          if (result.nextQuestion?.questionType === 'sudoku') setGrid(result.nextQuestion.questionData.grid.map((row) => [...row]))
+          if (result.nextQuestion?.questionType === 'sudoku') {
+            const nextGrid = result.nextQuestion.questionData.grid
+            setGrid(nextGrid.map((row) => [...row]))
+            setGivenGrid(nextGrid.map((row) => [...row]))
+            setSelectedCell(null)
+          }
           setTimeout(() => setFeedback(''), 1200)
         }
       } else {
+        if (question.questionType === 'turtle_family' && result.cooldownUntil) {
+          setTurtleCooldownUntil(Date.parse(result.cooldownUntil))
+        }
         if (result.pointsDeducted !== undefined) {
           setTeamPoints(result.teamPoints)
           setRoundPoints((value) => Math.max(0, value - result.pointsDeducted))
         }
-        setFeedback(
-          result.penaltyApplied
+        setFeedback(question.questionType === 'turtle_family'
+          ? `Wrong — ${result.pointsDeducted} points deducted. Wait ${result.cooldownSecondsRemaining} seconds before trying again.`
+          : result.penaltyApplied
             ? `Wrong — ${result.penaltyApplied}s time penalty`
             : result.pointsDeducted
               ? `Wrong — ${result.pointsDeducted} points deducted`
-              : 'Wrong answer — try again',
-        )
+              : 'Wrong answer — try again')
       }
     } catch (e) {
       notifyError(e.message)
@@ -212,11 +255,18 @@ export default function RoundPlay() {
   const gameType = startData?.round?.gameConfig?.gameType
   const attackType = startData?.attack?.attackType
   const timedDuration = startData?.attack?.configuration?.duration || 0
-  const effectOn = ['blur','blackout','screen_shake'].includes(attackType) &&
-    (startData?.attackSchedule || []).some((start) => elapsed >= start && elapsed < start + timedDuration)
+  const activeAttackIndex = ['blur', 'blackout', 'screen_shake'].includes(attackType)
+    ? (startData?.attackSchedule || []).findIndex(
+      (start) => elapsed >= start && elapsed < start + timedDuration,
+    )
+    : -1
+  const effectOn = activeAttackIndex !== -1
   const attackEffect = attackType === 'blur'
     ? `attack-blur${effectOn ? ' attack-blur--active' : ''}`
     : attackType === 'screen_shake' && effectOn ? 'animate-pulse' : ''
+  const blackoutImage = attackType === 'blackout' && effectOn
+    ? `/blackout/blackout-${String((activeAttackIndex % 5) + 1).padStart(2, '0')}.svg`
+    : null
 
   const multipleSubmit = attackType === 'multiple_submit'
   const buttonCount = startData?.attack?.configuration?.buttonCount ?? (multipleSubmit ? 10 : 1)
@@ -328,12 +378,17 @@ export default function RoundPlay() {
                 <span className="text-xs font-bold text-[#8a6731]">{chapterText}</span>
                 <h2 className="mt-2 text-2xl font-semibold">Q. {question.questionData.title}</h2>
                 <p className="mt-3 text-sm leading-6">{question.questionData.prompt}</p>
-                <p className="mt-2 text-xs font-semibold text-[#8a6731]">Each wrong answer costs 2 points.</p>
+                <p className="mt-2 text-xs font-semibold text-[#8a6731]">Correct: +5 points. Wrong: lose up to 2 points and wait 5 seconds before trying again.</p>
                 <div className="mt-5 grid gap-2">
                   {Object.entries(question.questionData.options).map(([letter, text]) => (
-                    <button key={letter} disabled={submitting} onClick={() => submitAnswer(letter)} className="rounded-md border border-[#d7ad52]/50 px-4 py-3 text-left font-semibold hover:bg-[#d7ad52]/20"><b className="mr-3">{letter}</b>{text}</button>
+                    <button key={letter} disabled={submitting || turtleCooldownRemaining > 0} onClick={() => submitAnswer(letter)} className="rounded-md border border-[#d7ad52]/50 px-4 py-3 text-left font-semibold hover:bg-[#d7ad52]/20 disabled:cursor-not-allowed disabled:opacity-50"><b className="mr-3">{letter}</b>{text}</button>
                   ))}
                 </div>
+                {turtleCooldownRemaining > 0 && (
+                  <p className="mt-3 text-sm font-semibold text-[#8a6731]" role="status">
+                    You can answer again in {turtleCooldownRemaining} second{turtleCooldownRemaining === 1 ? '' : 's'}.
+                  </p>
+                )}
               </div>
               <aside className="max-h-80 overflow-auto rounded-lg border border-[#d7ad52]/20 bg-[#10211d] p-4">
                 <span className="text-xs text-[#d7ad52]">PREVIOUS ANSWERS</span>
@@ -347,14 +402,37 @@ export default function RoundPlay() {
               <h2 className="mb-4 text-xl font-semibold">Fill the 4×4 grid</h2>
               <div className="grid grid-cols-4 overflow-hidden rounded-lg border-2 border-[#d7ad52]/40">
                 {grid.map((row, r) => row.map((value, c) => (
-                  <button key={`${r}-${c}`} onClick={() => !value && setSelectedCell([r,c])} className={`h-16 w-16 border border-[#d7ad52]/20 text-xl font-bold md:h-20 md:w-20 ${value ? 'cursor-not-allowed bg-[#d7ad52]/10' : selectedCell?.[0] === r && selectedCell?.[1] === c ? 'bg-[#d7ad52]/30' : 'bg-[#10211d]'} ${(c === 1) ? 'border-r-2 border-r-[#d7ad52]/50' : ''} ${(r === 1) ? 'border-b-2 border-b-[#d7ad52]/50' : ''}`}>{value || ''}</button>
+                  <button
+                    key={`${r}-${c}`}
+                    type="button"
+                    disabled={Boolean(givenGrid[r]?.[c])}
+                    aria-label={`Row ${r + 1}, column ${c + 1}${givenGrid[r]?.[c] ? ', fixed clue' : value ? `, your entry ${value}` : ', blank'}`}
+                    aria-pressed={selectedCell?.[0] === r && selectedCell?.[1] === c}
+                    onClick={() => setSelectedCell([r, c])}
+                    className={`h-16 w-16 border border-[#d7ad52]/20 text-xl font-bold transition-colors md:h-20 md:w-20 ${givenGrid[r]?.[c] ? 'cursor-not-allowed bg-[#d7ad52]/15 text-[#f3edda]' : selectedCell?.[0] === r && selectedCell?.[1] === c ? 'bg-[#d7ad52]/30 text-[#f2cf79] ring-2 ring-inset ring-[#f2cf79]' : value ? 'bg-[#123b34] text-[#8de0bd]' : 'bg-[#18302a] text-[#a7afa3]'} ${(c === 1) ? 'border-r-2 border-r-[#d7ad52]/50' : ''} ${(r === 1) ? 'border-b-2 border-b-[#d7ad52]/50' : ''}`}
+                  >
+                    {value || ''}
+                  </button>
                 )))}
+              </div>
+              <div aria-label="Sudoku cell legend" className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-[#a7afa3]">
+                <span><span aria-hidden="true" className="mr-1 inline-block h-3 w-3 rounded-sm bg-[#d7ad52]/30 align-middle" />Selected</span>
+                <span><span aria-hidden="true" className="mr-1 inline-block h-3 w-3 rounded-sm bg-[#123b34] align-middle" />Your entry</span>
+                <span><span aria-hidden="true" className="mr-1 inline-block h-3 w-3 rounded-sm bg-[#d7ad52]/15 align-middle" />Fixed clue</span>
               </div>
               <div className="mt-5 grid grid-cols-4 gap-2">
                 {[1,2,3,4].map((number) => (
                   <button key={number} disabled={!selectedCell} onClick={() => setGrid((current) => current.map((row,r) => row.map((value,c) => selectedCell[0] === r && selectedCell[1] === c ? number : value)))} className="h-12 w-12 rounded-md border border-[#d7ad52]/30 bg-[#10211d] font-bold disabled:opacity-40">{number}</button>
                 ))}
               </div>
+              <button
+                type="button"
+                disabled={!selectedCell}
+                onClick={() => setGrid((current) => current.map((row, r) => row.map((value, c) => selectedCell[0] === r && selectedCell[1] === c ? 0 : value)))}
+                className="mt-3 rounded-md border border-[#d7ad52]/30 px-4 py-2 text-sm text-[#a7afa3] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Clear selected cell
+              </button>
               <button disabled={submitting} onClick={() => submitAnswer(grid)} className="mt-5 rounded-md bg-[#d7ad52] px-8 py-3 font-bold text-[#081311]">Submit Grid</button>
             </div>
           )}
@@ -390,7 +468,16 @@ export default function RoundPlay() {
       )}
 
       {attackType === 'blackout' && (
-        <div className={`attack-blackout${effectOn ? ' attack-blackout--active' : ''}`} />
+        <div className={`attack-blackout${effectOn ? ' attack-blackout--active' : ''}`} aria-hidden="true">
+          {blackoutImage && !failedBlackoutImages.has(blackoutImage) && (
+            <img
+              className="attack-blackout__image"
+              src={blackoutImage}
+              alt=""
+              onError={() => setFailedBlackoutImages((images) => new Set(images).add(blackoutImage))}
+            />
+          )}
+        </div>
       )}
     </RoundShell>
   )

@@ -67,6 +67,11 @@ const roundProgressSchema = new mongoose.Schema(
       min: 0,
     },
 
+    turtleAnswerCooldownUntil: {
+      type: Date,
+      default: null,
+    },
+
     selectedDefence: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Defence",

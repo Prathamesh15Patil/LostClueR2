@@ -125,6 +125,7 @@ export default function RoundIntro() {
 
   const gameType = round.gameConfig?.gameType
   const isBalloon = gameType === 'balloon_burst'
+  const isTurtleFamily = gameType === 'turtle_family'
 
   return (
     <main className="grid min-h-screen place-items-center bg-[#081311] px-5 py-10 text-[#f3edda]">
@@ -132,6 +133,18 @@ export default function RoundIntro() {
         <span className="text-xs font-bold tracking-[.18em] text-[#d7ad52]">ROUND {round.roundNumber}</span>
         <h1 className="mt-3 text-4xl font-semibold md:text-5xl">{round.roundName}</h1>
         <p className="mx-auto mt-5 max-w-2xl leading-7 text-[#b8c2b5]">{round.roundDescription || round.gameConfig?.description}</p>
+        {isTurtleFamily && (
+          <aside aria-label="Turtle round rules" className="mx-auto mt-6 max-w-2xl rounded-xl border border-[#d7ad52]/25 bg-[#0c1a17] p-5 text-left">
+            <h2 className="font-semibold text-[#f2cf79]">Scoring and rules</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[#b8c2b5]">
+              <li>Answer the 10 questions in order.</li>
+              <li>Each correct answer earns 5 points.</li>
+              <li>A wrong answer loses up to 2 points; your total cannot drop below zero.</li>
+              <li>After a wrong answer, you must wait 5 seconds before answering again.</li>
+              <li>The round timer starts when you press Play.</li>
+            </ul>
+          </aside>
+        )}
         {isBalloon && <BalloonDemo config={round.gameConfig} />}
         {!isBalloon && round.gameConfig?.demoQuestion && (
           <DemoCard demo={round.gameConfig.demoQuestion} />

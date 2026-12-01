@@ -10,6 +10,13 @@ import Defence from "../models/defence.model.js";
 import Question from "../models/question.model.js";
 import Team from "../models/team.model.js";
 import Attack from "../models/attack.model.js";
+import { rollAttackFrequencyCounts } from "../utils/attackFrequency.js";
+import {
+  TURTLE_CORRECT_ANSWER_POINTS,
+  TURTLE_WRONG_ANSWER_COOLDOWN_SECONDS,
+  getTurtleCooldownSecondsRemaining,
+  getTurtleWrongAnswerDeduction,
+} from "../utils/turtleRules.js";
 
 const shuffle = (items) => {
   const result = [...items];
@@ -49,9 +56,6 @@ const isPenaltyQuestionAt = (attack, index) =>
   attack.configuration.penaltyQuestions.includes(index + 1);
 
 const TIMED_ATTACKS = ["blackout", "blur", "screen_shake"];
-
-// Points lost for each wrong answer in a multiple-choice (Turtle) round.
-const WRONG_ANSWER_PENALTY_POINTS = 2;
 
 // Applies a defence's effect keys to an attack's configuration. Keys the
 // defence does not set leave the attack unchanged.
@@ -115,6 +119,35 @@ const buildAttackSchedule = (attackType, config, roundDuration) => {
   return Array.from({ length: config.occurrences }, (_, i) =>
     Math.round(firstStart + i * slot + Math.random() * room),
   );
+};
+
+const getSharedAttackFrequencyRolls = async (round) => {
+  const attackType = round.attack?.attackType;
+  const existingRolls = round.attackFrequencyRolls?.[attackType];
+  if (existingRolls) {
+    return existingRolls;
+  }
+
+  const newRolls = rollAttackFrequencyCounts(attackType);
+  if (!newRolls) {
+    return null;
+  }
+
+  const path = `attackFrequencyRolls.${attackType}`;
+  await GameRound.updateOne(
+    { _id: round._id, [path]: { $exists: false } },
+    { $set: { [path]: newRolls } },
+  );
+
+  const updatedRound = await GameRound.findById(round._id)
+    .select("attackFrequencyRolls")
+    .lean();
+  const storedRolls = updatedRound?.attackFrequencyRolls?.[attackType];
+  if (!storedRolls) {
+    throw new ApiError(500, "Unable to initialize shared attack frequencies");
+  }
+
+  return storedRolls;
 };
 
 // Progress as sent to the frontend. The question order and the game state
@@ -242,6 +275,15 @@ const startRound = asyncHandler(async (req, res) => {
     baseAttackConfiguration,
     defenceConfiguration,
   );
+  const sharedFrequencyRolls = await getSharedAttackFrequencyRolls(round);
+  if (sharedFrequencyRolls) {
+    const defenceTier = selectedDefence?.level ?? "none";
+    const occurrences = sharedFrequencyRolls[defenceTier];
+    if (!Number.isInteger(occurrences) || occurrences < 0) {
+      throw new ApiError(500, "Shared attack frequency is invalid");
+    }
+    effectiveConfiguration.occurrences = occurrences;
+  }
 
   if (round.roundType === "credit_earning" && !progress.gameState) {
     // Only sets the first turn if still empty, so a double start cannot redraw.
@@ -431,6 +473,21 @@ const submitAnswer = asyncHandler(async (req, res) => {
         throw new ApiError(409, "This question has already been completed");
       }
 
+      if (question.questionType === "turtle_family") {
+        const cooldownSecondsRemaining = getTurtleCooldownSecondsRemaining(
+          progress.turtleAnswerCooldownUntil,
+        );
+        if (cooldownSecondsRemaining > 0) {
+          result = {
+            correct: false,
+            cooldownActive: true,
+            cooldownUntil: progress.turtleAnswerCooldownUntil,
+            cooldownSecondsRemaining,
+          };
+          return;
+        }
+      }
+
       let isCorrectAnswer;
       switch (question.questionType) {
         case "bodmas":
@@ -491,13 +548,25 @@ const submitAnswer = asyncHandler(async (req, res) => {
         // Multiple-choice rounds cost points for every wrong pick, so the
         // options cannot simply be tried one after another. Never below zero.
         if (question.questionType === "turtle_family") {
+          const cooldownUntil = new Date(
+            Date.now() + TURTLE_WRONG_ANSWER_COOLDOWN_SECONDS * 1000,
+          );
+          const cooldownProgress = await RoundProgress.findOneAndUpdate(
+            { _id: progress._id },
+            { $set: { turtleAnswerCooldownUntil: cooldownUntil } },
+            { new: true, session },
+          );
+          if (!cooldownProgress) {
+            throw new ApiError(409, "Unable to apply answer cooldown");
+          }
+
           const team = await Team.findById(teamId)
             .select("points")
             .session(session);
           if (!team) {
             throw new ApiError(404, "Team not found");
           }
-          const pointsDeducted = Math.min(WRONG_ANSWER_PENALTY_POINTS, team.points);
+          const pointsDeducted = getTurtleWrongAnswerDeduction(team.points);
           let teamPoints = team.points;
           if (pointsDeducted > 0) {
             const updatedTeam = await Team.findByIdAndUpdate(
@@ -515,7 +584,13 @@ const submitAnswer = asyncHandler(async (req, res) => {
               );
             }
           }
-          result = { correct: false, pointsDeducted, teamPoints };
+          result = {
+            correct: false,
+            pointsDeducted,
+            teamPoints,
+            cooldownUntil,
+            cooldownSecondsRemaining: TURTLE_WRONG_ANSWER_COOLDOWN_SECONDS,
+          };
         }
 
         // The first wrong answer on a penalty question costs time, once.
@@ -556,10 +631,14 @@ const submitAnswer = asyncHandler(async (req, res) => {
 
       const nextQuestionIndex = questionIndex + 1;
       const roundCompleted = nextQuestionIndex >= progress.questionOrder.length;
+      const pointsAwarded =
+        question.questionType === "turtle_family"
+          ? TURTLE_CORRECT_ANSWER_POINTS
+          : question.points;
       const progressUpdate = {
         $inc: {
           currentQuestionIndex: 1,
-          pointsEarned: question.points,
+          pointsEarned: pointsAwarded,
         },
         $addToSet: { completedQuestions: question._id },
       };
@@ -590,7 +669,7 @@ const submitAnswer = asyncHandler(async (req, res) => {
 
       const updatedTeam = await Team.findByIdAndUpdate(
         teamId,
-        { $inc: { points: question.points } },
+        { $inc: { points: pointsAwarded } },
         { new: true, session },
       );
       if (!updatedTeam) {
@@ -611,7 +690,7 @@ const submitAnswer = asyncHandler(async (req, res) => {
 
       result = {
         correct: true,
-        pointsAwarded: question.points,
+        pointsAwarded,
         teamPoints: updatedTeam.points,
         progress: toClientProgress(updatedProgress),
         roundCompleted,
