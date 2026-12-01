@@ -7,6 +7,7 @@ import {
   getRoundProgress,
   registerTeam,
 } from "../controllers/admin.controller.js";
+import { ApiResponse } from "../utils/ApiResponse.js";
 import {
   adminLoginLimiter,
   verifyAdmin,
@@ -16,6 +17,11 @@ const router = Router();
 
 router.post("/login", adminLoginLimiter, adminLogin);
 router.post("/logout", adminLogout);
+router.get("/session", verifyAdmin, (_req, res) =>
+  res
+    .status(200)
+    .json(new ApiResponse(200, { authenticated: true }, "Admin session is valid")),
+);
 router.post("/generateAccessCode", verifyAdmin, generateAccessCode);
 router.post("/register", verifyAdmin, registerTeam);
 router.get("/round-progress", verifyAdmin, getRoundProgress);
