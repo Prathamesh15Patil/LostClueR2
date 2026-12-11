@@ -13,7 +13,7 @@ export default function AdminLeaderboard() {
 
   async function logout() {
     await apiRequest('/admin/logout', { method: 'POST' })
-    navigate('/admin')
+    navigate('/')
   }
 
   if (error) return <ErrorState message={error} />
