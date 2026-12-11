@@ -38,7 +38,7 @@ export default function AdminCreateTeam() {
 
   async function logout() {
     await apiRequest('/admin/logout', { method: 'POST' })
-    navigate('/admin')
+    navigate('/')
   }
 
   return (
