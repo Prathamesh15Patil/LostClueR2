@@ -78,6 +78,9 @@ function JapaneseDummySite() {
   )
 }
 
+const HINT_DELAY_SECONDS = 10
+const SKIP_DELAY_SECONDS = 30
+
 export default function RoundPlay() {
   const { roundId } = useParams()
   const navigate = useNavigate()
@@ -351,6 +354,24 @@ export default function RoundPlay() {
     }
   }
 
+  // Missing Letters only: moves on from a word without points.
+  async function skipQuestion() {
+    if (!question || submitting) return
+    setSubmitting(true)
+    try {
+      const result = await apiRequest(`/rounds/${roundId}/skip`, {
+        method: 'POST',
+        body: { questionCode: question.questionCode },
+      })
+      setQuestion(result.nextQuestion)
+      setAnswer('')
+    } catch (e) {
+      notifyError(e.message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   async function pickCard(cardIndex) {
     if (cards || submitting || Date.now() < cardPickAvailableAt) return
     setSubmitting(true)
@@ -502,6 +523,20 @@ export default function RoundPlay() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [question?.questionCode, buttonCount],
   )
+  // Missing Letters: the hint and the skip button unlock after a wait on each word.
+  const [unlockedCode, setUnlockedCode] = useState({ hint: null, skip: null })
+  useEffect(() => {
+    if (gameType !== 'missing_letters' || !question?.questionCode) return
+    const code = question.questionCode
+    const hintTimer = window.setTimeout(() => setUnlockedCode((v) => ({ ...v, hint: code })), HINT_DELAY_SECONDS * 1000)
+    const skipTimer = window.setTimeout(() => setUnlockedCode((v) => ({ ...v, skip: code })), SKIP_DELAY_SECONDS * 1000)
+    return () => {
+      window.clearTimeout(hintTimer)
+      window.clearTimeout(skipTimer)
+    }
+  }, [gameType, question?.questionCode])
+  const hintVisible = unlockedCode.hint === question?.questionCode
+  const skipVisible = unlockedCode.skip === question?.questionCode
   const showDecoys = !decoyDelay || decoysVisibleQuestionCode === question?.questionCode
   const submitButtons = useMemo(() => Array.from({ length: buttonCount }, (_, i) => i), [buttonCount])
   const configuredCardValues = startData?.round?.gameConfig?.cardValues ?? {}
@@ -640,7 +675,7 @@ export default function RoundPlay() {
             <div className="mx-auto max-w-xl text-center">
               <h2 className="mb-5 text-xl font-semibold">Solve the Expression</h2>
               <div className="rounded-lg border border-[#d7ad52]/25 bg-[#10211d] px-5 py-6 text-3xl font-bold">{question.questionData.expression}</div>
-              <input value={answer} onChange={(e) => setAnswer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submitAnswer(Number(answer))} placeholder="Enter your answer" type="number" className="mt-5 w-full rounded-lg border border-[#d7ad52]/25 bg-[#10211d] px-4 py-4 text-center outline-none focus:border-[#d7ad52]" />
+              <input value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Enter your answer" type="number" className="mt-5 w-full rounded-lg border border-[#d7ad52]/25 bg-[#10211d] px-4 py-4 text-center outline-none focus:border-[#d7ad52]" />
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 {submitButtons
                   .filter((i) => showDecoys || !multipleSubmit || i === activeSubmitButton)
@@ -662,9 +697,18 @@ export default function RoundPlay() {
             <div className="mx-auto max-w-xl text-center">
               <h2 className="mb-5 text-xl font-semibold">Complete the Word</h2>
               <div className="flex justify-center gap-2 text-3xl font-bold">{question.questionData.pattern.split('').map((letter, i) => <span key={i} className={`grid h-14 w-12 place-items-center rounded-md border ${i === question.questionData.missingIndex ? 'border-[#d7ad52] bg-[#d7ad52]/15 text-[#f2cf79]' : 'border-[#d7ad52]/20 bg-[#10211d]'}`}>{letter === '_' ? ' ' : letter}</span>)}</div>
-              <p className="mt-5 text-sm text-[#f2cf79]">Hint: {question.questionData.hint}</p>
+              <p className="mt-5 text-sm text-[#f2cf79]">
+                {hintVisible
+                  ? `Hint: ${question.questionData.hint}`
+                  : `Hint appears after ${HINT_DELAY_SECONDS} seconds`}
+              </p>
               <input value={answer} onChange={(e) => setAnswer(e.target.value.toUpperCase())} onKeyDown={(e) => e.key === 'Enter' && submitAnswer(answer)} placeholder="Enter the complete word" className="mt-5 w-full rounded-lg border border-[#d7ad52]/25 bg-[#10211d] px-4 py-4 text-center uppercase outline-none focus:border-[#d7ad52]" />
-              <button disabled={submitting} onClick={() => submitAnswer(answer)} className="mt-5 rounded-md bg-[#d7ad52] px-8 py-3 font-bold text-[#081311]">Submit</button>
+              <div className="mt-5 flex justify-center gap-3">
+                <button disabled={submitting} onClick={() => submitAnswer(answer)} className="rounded-md bg-[#d7ad52] px-8 py-3 font-bold text-[#081311]">Submit</button>
+                {skipVisible && (
+                  <button disabled={submitting} onClick={skipQuestion} className="rounded-md border border-[#d7ad52]/40 px-8 py-3 hover:bg-[#d7ad52]/10 disabled:opacity-50">Skip word</button>
+                )}
+              </div>
             </div>
           )}
 

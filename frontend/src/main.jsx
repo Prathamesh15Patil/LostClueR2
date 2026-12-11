@@ -5,11 +5,13 @@ import App from './App.jsx'
 import { BrowserRouter } from 'react-router'
 import { Flip, ToastContainer } from 'react-toastify'
 import ConnectionBanner from './components/shared/ConnectionBanner'
+import BackButton from './components/shared/BackButton'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <ConnectionBanner />
+      <BackButton />
       <App />
       <ToastContainer
         theme="dark"

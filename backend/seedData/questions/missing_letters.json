@@ -60,18 +60,6 @@
     "isActive": true
   },
   {
-    "questionCode": "ML-06",
-    "questionType": "missing_letters",
-    "difficulty": "mid",
-    "questionData": {
-      "pattern": "I_E_P_T_NT",
-      "hint": "A property of an operation that ensures repeating it produces the same result as performing it once."
-    },
-    "answerKey": "IDEMPOTENT",
-    "points": 5,
-    "isActive": true
-  },
-  {
     "questionCode": "ML-07",
     "questionType": "missing_letters",
     "difficulty": "mid",
@@ -216,18 +204,6 @@
     "isActive": true
   },
   {
-    "questionCode": "ML-19",
-    "questionType": "missing_letters",
-    "difficulty": "mid",
-    "questionData": {
-      "pattern": "B_O_U_I_E_C_N_E",
-      "hint": "The ability of certain living organisms to produce and emit their own light."
-    },
-    "answerKey": "BIOLUMINESCENCE",
-    "points": 5,
-    "isActive": true
-  },
-  {
     "questionCode": "ML-20",
     "questionType": "missing_letters",
     "difficulty": "mid",
@@ -264,18 +240,6 @@
     "isActive": true
   },
   {
-    "questionCode": "ML-23",
-    "questionType": "missing_letters",
-    "difficulty": "mid",
-    "questionData": {
-      "pattern": "E_E_T_O_A_N_T_S_",
-      "hint": "The unified phenomenon involving electric and magnetic fields, described by Maxwell's equations."
-    },
-    "answerKey": "ELECTROMAGNETISM",
-    "points": 5,
-    "isActive": true
-  },
-  {
     "questionCode": "ML-24",
     "questionType": "missing_letters",
     "difficulty": "mid",
@@ -296,66 +260,6 @@
       "hint": "The scientific study of the atmosphere, weather and forecasting."
     },
     "answerKey": "METEOROLOGY",
-    "points": 5,
-    "isActive": true
-  },
-  {
-    "questionCode": "ML-26",
-    "questionType": "missing_letters",
-    "difficulty": "mid",
-    "questionData": {
-      "pattern": "S_H_O_I_G_R",
-      "hint": "A famous physicist's thought experiment involves a cat that is simultaneously alive and dead until observed."
-    },
-    "answerKey": "SCHRODINGER",
-    "points": 5,
-    "isActive": true
-  },
-  {
-    "questionCode": "ML-27",
-    "questionType": "missing_letters",
-    "difficulty": "mid",
-    "questionData": {
-      "pattern": "S_N_H_O_I_A_I_N",
-      "hint": "The coordination of events so that multiple processes or systems operate in a timed relationship."
-    },
-    "answerKey": "SYNCHRONIZATION",
-    "points": 5,
-    "isActive": true
-  },
-  {
-    "questionCode": "ML-28",
-    "questionType": "missing_letters",
-    "difficulty": "mid",
-    "questionData": {
-      "pattern": "N_U_O_L_S_I_I_Y",
-      "hint": "The brain's ability to reorganize its neural connections in response to learning or experience."
-    },
-    "answerKey": "NEUROPLASTICITY",
-    "points": 5,
-    "isActive": true
-  },
-  {
-    "questionCode": "ML-29",
-    "questionType": "missing_letters",
-    "difficulty": "mid",
-    "questionData": {
-      "pattern": "P_A_M_C_K_N_T_C_",
-      "hint": "The study of how a drug moves through the body, including absorption, distribution, metabolism and excretion."
-    },
-    "answerKey": "PHARMACOKINETICS",
-    "points": 5,
-    "isActive": true
-  },
-  {
-    "questionCode": "ML-30",
-    "questionType": "missing_letters",
-    "difficulty": "mid",
-    "questionData": {
-      "pattern": "I_T_R_E_O_E_RY",
-      "hint": "A measurement technique that uses the interference of waves to make extremely precise measurements."
-    },
-    "answerKey": "INTERFEROMETRY",
     "points": 5,
     "isActive": true
   }

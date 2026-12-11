@@ -83,7 +83,6 @@
       "ML-03",
       "ML-04",
       "ML-05",
-      "ML-06",
       "ML-07",
       "ML-08",
       "ML-09",
@@ -96,18 +95,11 @@
       "ML-16",
       "ML-17",
       "ML-18",
-      "ML-19",
       "ML-20",
       "ML-21",
       "ML-22",
-      "ML-23",
       "ML-24",
-      "ML-25",
-      "ML-26",
-      "ML-27",
-      "ML-28",
-      "ML-29",
-      "ML-30"
+      "ML-25"
     ],
     "gameConfig": {
       "gameType": "missing_letters",
@@ -149,7 +141,12 @@
       "fixedOrder": true,
       "demoQuestion": {
         "prompt": "A turtle walks 3 km north and then 3 km south. How far is it from where it started?",
-        "options": { "A": "0 km", "B": "3 km", "C": "6 km", "D": "9 km" },
+        "options": {
+          "A": "0 km",
+          "B": "3 km",
+          "C": "6 km",
+          "D": "9 km"
+        },
         "answer": "A",
         "explanation": "The two walks cancel out, so the turtle is back at the start. Remember: every wrong answer costs 2 points."
       }
@@ -182,10 +179,30 @@
       "description": "Fill each empty cell of the 4x4 grid with a number from 1 to 4 so no row or column repeats a number.",
       "demoQuestion": {
         "grid": [
-          [1, 2, 3, 4],
-          [3, 4, 1, 2],
-          [2, 3, 4, 1],
-          [4, 1, 2, 0]
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            3,
+            4,
+            1,
+            2
+          ],
+          [
+            2,
+            3,
+            4,
+            1
+          ],
+          [
+            4,
+            1,
+            2,
+            0
+          ]
         ],
         "answer": "3",
         "explanation": "The last row already has 4, 1 and 2, so the empty cell must be 3. The real grids have several empty cells."

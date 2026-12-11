@@ -5,6 +5,7 @@ import RoundProgress from "../models/roundProgress.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { sendAccessCodeEmail } from "../utils/mailer.js";
 
 const getAdminJwtSecret = () => {
   if (!process.env.ADMIN_JWT_SECRET) {
@@ -260,7 +261,38 @@ const registerTeam = asyncHandler(async (req, res) => {
   );
 });
 
+// Emails a registered team's name and access code to its leader.
+const emailTeamCredentials = asyncHandler(async (req, res) => {
+  const { teamName } = req.body ?? {};
+  if (typeof teamName !== "string" || !teamName.trim()) {
+    throw new ApiError(400, "A team name is required.");
+  }
+
+  const team = await Team.findOne({ teamName: teamName.trim() }).select(
+    "+accessCode",
+  );
+  if (!team) {
+    throw new ApiError(404, "Team not found.");
+  }
+
+  if (!team.accessCode) {
+    throw new ApiError(500, "This team has no access code on record.");
+  }
+
+  await sendAccessCodeEmail({
+    to: team.leaderEmail,
+    leaderName: team.leaderName,
+    teamName: team.teamName,
+    accessCode: team.accessCode,
+  });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, { sentTo: team.leaderEmail }, "Email sent."));
+});
+
 export {
+  emailTeamCredentials,
   adminLogin,
   adminLogout,
   generateAccessCode,

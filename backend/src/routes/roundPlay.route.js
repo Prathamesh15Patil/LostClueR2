@@ -6,6 +6,7 @@ import {
   pickCard,
   playRound,
   purchaseDefence,
+  skipQuestion,
   startRound,
   submitAnswer,
 } from "../controllers/roundplay.controller.js";
@@ -17,6 +18,7 @@ const router = Router();
 router.route("/:roundId/start").post(verifyJWT, startRound);
 router.route("/:roundId/play").post(verifyJWT, playRound);
 router.route("/:roundId/answer").post(verifyJWT, submitAnswer);
+router.route("/:roundId/skip").post(verifyJWT, skipQuestion);
 router.route("/:roundId/complete").post(verifyJWT, completeRound);
 router.route("/:roundId/card").post(verifyJWT, pickCard);
 router.route("/:roundId/balloon").post(verifyJWT, nextBalloon);
