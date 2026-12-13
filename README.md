@@ -9,6 +9,24 @@ The rounds feature a variety of short puzzle and skill-based games. Teams can
 also earn credits and spend them on defences to reduce or counter attacks that
 affect later rounds.
 
+## Live application
+
+[Open Lost Clue](https://lostclue.prathameshvibe.xyz/)
+
+## Screenshots
+
+### Team login
+
+![Lost Clue team login screen](frontend/public/screenshots/team-login.png)
+
+### Team dashboard and round progress
+
+![Lost Clue team dashboard showing round progress](frontend/public/screenshots/team-dashboard.png)
+
+### Fullscreen warning
+
+![Lost Clue fullscreen warning during team play](frontend/public/screenshots/fullscreen-warning.png)
+
 ## Features
 
 - Team login and a dashboard for available rounds
