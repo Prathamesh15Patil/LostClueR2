@@ -5,13 +5,19 @@ their access codes, play timed challenges, earn points, and compete on a
 leaderboard. An admin area supports managing teams and monitoring scores and
 round progress.
 
-The rounds feature a variety of short puzzle and skill-based games. Teams can
-also earn credits and spend them on defences to reduce or counter attacks that
-affect later rounds.
+Lost Clue is more than a series of puzzles: it is a team strategy event. Teams
+race through timed challenges, earn points, and decide which defences to buy
+before facing attacks that can interfere with later rounds. Choosing how to
+spend points and working together are part of the challenge.
 
 ## Live application
 
 [Open Lost Clue](https://lostclue.prathameshvibe.xyz/)
+
+The frontend is hosted on Vercel and the backend runs on Render. Render may
+put the backend to sleep when it is idle, so your first login or API request
+can take longer while the server wakes up. If it does not respond right away,
+wait a moment and try again.
 
 ## Screenshots
 
